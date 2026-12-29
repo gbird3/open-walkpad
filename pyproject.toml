@@ -1,0 +1,10 @@
+[project]
+name = "open-walkpad"
+version = "0.1.0"
+description = "Clean, zero-account, local-first Bluetooth web remote for walking pads (DeerRun/SupeRun 0xFBA0 and FTMS 0x1826)"
+requires-python = ">=3.11"
+dependencies = [
+    "bleak>=0.22.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+]

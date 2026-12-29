@@ -1,0 +1,44 @@
+# Open WalkPad
+
+A clean, zero-account, local-first Bluetooth remote for walking pads — supporting **DeerRun / SupeRun (`0xFBA0`)** and standard **FTMS (`0x1826`)** treadmills.
+
+Built as a lightweight, customizable replacement for bloated vendor apps — big thumb-friendly buttons, editable speed presets, daily goal tracking, quick auto-programs, standing-desk keyboard shortcuts, and one-tap CSV/TCX export.
+
+## Features
+
+- **Big, reliable controls:** Large `−`/`+` buttons, slider, quick-jump presets, and Start / Pause / End & Save.
+- **Dual Bluetooth transport:**
+  - **Direct Web Bluetooth** (Chrome/Edge/Brave on Mac, Windows, Chromebook, Android — zero install, works straight from GitHub Pages or any static host).
+  - **Local Python BLE Bridge** (`bleak` + FastAPI — connects from your Mac/PC and serves a mobile-friendly web UI over Wi-Fi so Safari/iPhone can control the pad too).
+- **Customizable:** Edit all 6 speed presets + labels, step size (`0.1` / `0.2` / `0.5`), units (`MPH` / `KM/H`), daily goal (distance or minutes), standing-desk keyboard shortcuts (`↑`/`↓`, `Space`), screen wake lock, and mobile haptics.
+- **Quick Programs:** Built-in *Warmup → Cruise → Cooldown*, *Pomodoro Desk Walk*, and *Brisk Intervals*.
+- **Your data stays yours:** Local workout history with one-tap **CSV** and **TCX** export.
+
+## Quick Start (Local Bridge)
+
+Requires Python 3.11+ and [`uv`](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+uv run python server.py
+```
+
+Then open:
+- **Mac / PC:** `http://localhost:8765`
+- **Phone (same Wi-Fi):** `http://<your-mac-ip>:8765` (printed on startup)
+
+> **Tip:** BLE walking pads only allow one active connection at a time. Make sure any vendor app is fully closed on your phone before connecting.
+
+## Standalone Web Bluetooth Mode
+
+The `static/` directory (`index.html`, `styles.css`, `app.js`, `protocol.js`) is completely self-contained and can be deployed directly to GitHub Pages, Vercel, or Cloudflare Pages.
+
+## Protocol Support
+
+- **Vendor `0xFBA0` protocol** (DeerRun / SupeRun / compatible walking pads): `0xFBA1` write, `0xFBA2` notify — handles both `0x66` (53-byte) and `0x67` (65-byte) telemetry frames.
+- **Standard Bluetooth FTMS (`0x1826`)** (supported in Direct Web Bluetooth mode).
+- Includes `scan.py` for discovering nearby BLE devices and inspecting GATT services/notifications.
+
+## License
+
+MIT
