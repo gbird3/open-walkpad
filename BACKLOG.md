@@ -1,12 +1,12 @@
 # Open Walkpad backlog
 
-Ordered index of Phase 0 work. Spec: [#2](https://github.com/gbird3/open-walkpad/issues/2). Each ticket is sized for one PR, small, reversible, and must keep Greg's DeerRun 0xFBA0 path working. AFK means an agent can do it without the pad. HITL means Greg must act: physical pad testing, money, accounts, signing keys, public posting, or license changes.
+Ordered index. Phase 0 spec: [#2](https://github.com/gbird3/open-walkpad/issues/2). Mac menu bar spec: [#18](https://github.com/gbird3/open-walkpad/issues/18). Each ticket is sized for one PR, small, reversible, and must keep Greg's DeerRun 0xFBA0 path working. AFK means an agent can do it without the pad. HITL means Greg must act: physical pad testing, money, accounts, signing keys, public posting, or license changes.
 
 Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS 0x1826 are untested.
 
 Native GitHub blocked-by edges could not be written from this environment. Each blocked ticket carries a `Blocked by:` line instead.
 
-## Phase 0, in order
+## Phase 0 AFK, in order
 
 1. [#3 Pin DeerRun 0xFBA0 protocol bytes with Python tests](https://github.com/gbird3/open-walkpad/issues/3). AFK. Unblocked.
 2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Blocked by #3.
@@ -19,34 +19,49 @@ Native GitHub blocked-by edges could not be written from this environment. Each 
 9. [#7 Count every session from today in the Daily goal](https://github.com/gbird3/open-walkpad/issues/7). AFK. Unblocked. Double counting with live pad counters stays on #10.
 10. [#6 Escape preset labels in the web UI](https://github.com/gbird3/open-walkpad/issues/6). AFK. Unblocked.
 11. [#8 Document pip and uvx install paths](https://github.com/gbird3/open-walkpad/issues/8). AFK. Unblocked.
-12. [#10 HITL: record DeerRun pad checks for counters, Bluetooth drop, and Stop defaults](https://github.com/gbird3/open-walkpad/issues/10). HITL. Unblocked.
-13. [#11 HITL: enable GitHub Pages and verify the hosted static UI](https://github.com/gbird3/open-walkpad/issues/11). HITL. Unblocked.
 
-## Later, not in Phase 0
+## Mac menu bar app, in order
 
-These stay on the roadmap and are not ticketed yet:
+Design: [docs/design/DESIGN.md](docs/design/DESIGN.md). Spec: [#18](https://github.com/gbird3/open-walkpad/issues/18).
+
+1. [#19 Port DeerRun 0xFBA0 protocol to Swift and unit test it](https://github.com/gbird3/open-walkpad/issues/19). AFK. Blocked by #3 and #9.
+2. [#21 Add the Mac menu bar shell and Ledger popover chrome](https://github.com/gbird3/open-walkpad/issues/21). AFK. Blocked by #19.
+3. [#22 Pair, connect, and show live DeerRun telemetry in the Mac popover](https://github.com/gbird3/open-walkpad/issues/22). AFK. Blocked by #19 and #21.
+4. [#23 Add Mac Start, Pause, Resume, Stop, speed, and presets](https://github.com/gbird3/open-walkpad/issues/23). AFK. Blocked by #22.
+5. [#25 Save Mac sessions and show reconnect banners without starting the belt](https://github.com/gbird3/open-walkpad/issues/25). AFK. Blocked by #22.
+6. [#24 Add Mac compact mode, shortcuts, Settings, and first-pair flow](https://github.com/gbird3/open-walkpad/issues/24). AFK. Blocked by #23.
+7. [#20 Restyle the existing web UI to Ledger tokens](https://github.com/gbird3/open-walkpad/issues/20). AFK. Unblocked.
+8. [#26 HITL: test the Mac menu bar app on Greg's DeerRun pad](https://github.com/gbird3/open-walkpad/issues/26). HITL. Blocked by #23, #24, and #25.
+9. [#27 HITL: Apple Developer signing and notarization for the Mac app](https://github.com/gbird3/open-walkpad/issues/27). HITL. Blocked by #26.
+
+## Phase 0 HITL
+
+1. [#10 HITL: record DeerRun pad checks for counters, Bluetooth drop, and Stop defaults](https://github.com/gbird3/open-walkpad/issues/10). HITL. Unblocked.
+2. [#11 HITL: enable GitHub Pages and verify the hosted static UI](https://github.com/gbird3/open-walkpad/issues/11). HITL. Unblocked.
+
+## Later, not ticketed yet
 
 - PWA manifest and icons
 - Diagnostics export
 - FTMS 0x1826 paused state and speed limits in the browser
-- Bridge API docs for the menu bar app
+- Bridge API docs
 - FTMS 0x1826 support in the Bridge
-- macOS menu bar prototype
 - Android PWA check, then a native app skeleton
 
 ## Needs Greg's pad (physical test)
 
-Tracked by #10:
+Tracked by #10 and #26:
 
 - Confirm Daily goal double counting behavior and whether counters reset between walks.
 - Confirm whether the belt keeps running or stops when Bluetooth drops.
 - Any change to Stop, Disconnect, or speed handling defaults.
+- Mac menu bar app on Greg's DeerRun pad.
 - FTMS testing needs an FTMS pad. SupeRun needs a recorded test on a SupeRun pad.
 
 ## Needs Greg's authority
 
 - Enabling GitHub Pages: #11
-- Apple Developer account for signing and notarizing the menu bar app; Mac App Store
+- Apple Developer account for signing and notarizing the menu bar app: #27
 - Google Play developer account and store listing; release signing keys
 - Posting or announcing on Reddit, HN, X, or contacting other projects
 - License changes

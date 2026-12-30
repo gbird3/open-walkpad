@@ -14,7 +14,8 @@ Read `GLOSSARY.md` before naming walkpad concepts. Only Greg's DeerRun pad (0xFB
 
 - `RESEARCH.md`: repo assessment and outside research
 - `ROADMAP.md`: phased plan
-- `BACKLOG.md`: ordered index of Phase 0 issues
+- `BACKLOG.md`: ordered index of Phase 0 and Mac issues
+- `docs/design/DESIGN.md`: Ledger design spec, with tokens and Mac mockups
 
 ## Agent skills
 

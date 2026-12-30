@@ -39,6 +39,10 @@ The `static/` directory (`index.html`, `styles.css`, `app.js`, `protocol.js`) is
 - **Standard Bluetooth FTMS (`0x1826`)** (supported in Direct Web Bluetooth mode).
 - Includes `scan.py` for discovering nearby BLE devices and inspecting GATT services/notifications.
 
+## Design
+
+Ledger is the approved design system. The Mac menu bar app is the design base. Spec, tokens, and mockups are in [docs/design/DESIGN.md](docs/design/DESIGN.md), [docs/design/tokens.json](docs/design/tokens.json), and [docs/design/img/](docs/design/img/).
+
 ## Roadmap
 
 Planning notes are in [RESEARCH.md](RESEARCH.md), [ROADMAP.md](ROADMAP.md), and [BACKLOG.md](BACKLOG.md). Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS are untested.

@@ -2,6 +2,8 @@
 
 Draft, Dec 30, 2026. Details and sources are in RESEARCH.md. Rule for every phase: Greg's DeerRun path keeps working, and a pad model is listed as supported only after a recorded test. Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS are untested.
 
+Design: Ledger, with the Mac menu bar app as the design base. See [docs/design/DESIGN.md](docs/design/DESIGN.md), [docs/design/tokens.json](docs/design/tokens.json), and the mockups in [docs/design/img/](docs/design/img/).
+
 ## Phase 0: Harden the core and packaging (short, comes first)
 
 Both headline tracks depend on this.
@@ -16,14 +18,15 @@ Exit: tests and lint run on every change, the UI is reachable from a public URL,
 
 ## Headline track A: macOS menu bar app
 
-Why: menu bar control with live stats and global shortcuts is the most repeated desktop ask (WalkingMate, PitPat Bar, DeskTrek, Boardwalk).
+Why: menu bar control with live stats and global shortcuts is the most repeated desktop ask (WalkingMate, PitPat Bar, DeskTrek, Boardwalk). Build this track to Ledger in [docs/design/DESIGN.md](docs/design/DESIGN.md).
 
-- A1. Local bridge API stable and documented (state stream, start, pause, stop, speed), so a menu bar app can be a thin client.
+- A1. Native Swift and SwiftUI menu bar app using CoreBluetooth and the DeerRun 0xFBA0 protocol. The Mac app talks to the pad directly. The Bridge remains the web and phone path.
 - A2. Menu bar app prototype on the Mac mini: connect, start, pause, stop, speed up and down, live speed, steps, time in the menu bar title. DeerRun first.
 - A3. Global hotkeys, launch at login, auto reconnect, remember the pad.
 - A4. FTMS support in the same app once FTMS is tested.
 - A5. Packaging: unsigned or ad-hoc build for Greg first. Signed and notarized builds need an Apple Developer account (Greg's authority).
 - A6. Optional: export to Apple Health through a file or Shortcuts hand-off, since Mac apps cannot write HealthKit directly.
+- Restyle the existing web UI to the Ledger tokens.
 
 ## Headline track B: Android app
 
