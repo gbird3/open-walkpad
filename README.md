@@ -39,6 +39,10 @@ The `static/` directory (`index.html`, `styles.css`, `app.js`, `protocol.js`) is
 - **Standard Bluetooth FTMS (`0x1826`)** (supported in Direct Web Bluetooth mode).
 - Includes `scan.py` for discovering nearby BLE devices and inspecting GATT services/notifications.
 
+## Roadmap
+
+Planning notes are in [RESEARCH.md](RESEARCH.md), [ROADMAP.md](ROADMAP.md), and [BACKLOG.md](BACKLOG.md). Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS are untested.
+
 ## License
 
 MIT
