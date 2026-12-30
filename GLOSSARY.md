@@ -49,7 +49,7 @@ One saved walk, with duration, distance, calories, steps, and average speed.
 _Avoid_: workout (unless quoting the UI), activity
 
 **Daily goal**:
-The user's target for today's distance or minutes, shown from saved sessions plus the walk in progress.
+The user's target for today. The web remote uses distance or minutes. Ledger's Mac design uses steps.
 _Avoid_: streak, challenge
 
 **Preset**:
@@ -64,6 +64,30 @@ _Avoid_: routine, workout plan
 A recorded test on a real pad. A model is supported only after that evidence exists.
 _Avoid_: should work, compatible
 
+**Ledger**:
+The approved design system for Open Walkpad. The Mac menu bar app is the design base. The web remote and Android app use the same system.
+_Avoid_: theme, skin, brand kit
+
+**Menu bar app**:
+The native Mac companion that lives in the menu bar, talks to the walking pad over Bluetooth, and has no Dock icon.
+_Avoid_: Mac client, tray app, desktop widget
+
+**Popover**:
+The panel that opens under the menu bar item and holds the remote.
+_Avoid_: dropdown, HUD, window (when you mean this panel)
+
+**Compact mode**:
+The shorter popover that keeps speed, Pause or Start, and Stop, and replaces presets, stats, and the daily goal with one summary line.
+_Avoid_: mini mode, collapsed UI
+
+**Status chip**:
+The pill that names belt state or connection state in words, with a matching dot.
+_Avoid_: badge, indicator (alone)
+
+**Saved pad**:
+The walking pad this Mac remembers after pairing, so later launches can reconnect without starting the belt.
+_Avoid_: device (alone), paired machine
+
 ## Relationships
 
 - A **Walking pad** speaks either **DeerRun 0xFBA0** or **FTMS 0x1826**
@@ -71,6 +95,9 @@ _Avoid_: should work, compatible
 - A **Heartbeat** keeps a **DeerRun 0xFBA0** connection alive
 - A **Telemetry frame** updates **Belt state** and the live stats that become a **Session**
 - **Compatibility evidence** is required before a pad model is listed as supported
+- **Ledger** is the shared design system for the **Menu bar app**, the web remote, and later Android
+- The **Menu bar app** opens a **Popover**, which can switch to **Compact mode**
+- A **Saved pad** is the walking pad the **Menu bar app** reconnects to
 
 ## Flagged ambiguities
 
