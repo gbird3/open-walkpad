@@ -1,58 +1,52 @@
 # Open Walkpad backlog
 
-Draft, Dec 30, 2026. Ordered. Each item is sized for one daily PR, small, reversible, and must keep Greg's DeerRun path working. "Unblocked" means no physical pad test and no decision that needs Greg's authority. Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS are untested.
+Ordered index of Phase 0 work. Spec: [#2](https://github.com/gbird3/open-walkpad/issues/2). Each ticket is sized for one PR, small, reversible, and must keep Greg's DeerRun 0xFBA0 path working. AFK means an agent can do it without the pad. HITL means Greg must act: physical pad testing, money, accounts, signing keys, public posting, or license changes.
 
-## Unblocked, in order
+Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS 0x1826 are untested.
 
-1. **Protocol unit tests for DeerRun 0xFBA0 (Python).** Add tests/ for protocol.py: packet layout and checksum for start, stop, pause, set speed; speed clamping; decode of synthetic 0x66 and 0x67 frames; bad checksum, bad header and short frames return None; belt state bits.
-   Accept: pytest passes locally and the tests pin the exact bytes the current encoder emits (captured before any change), so the DeerRun path is locked.
-2. **JS protocol tests.** Node test file (node --test, no dependencies) for static/protocol.js: same packets as Python for the same inputs, PitPat parsing, FTMS Treadmill Data parsing with several flag combinations.
-   Accept: node --test passes; a shared fixture file lists input and expected hex so Python and JS stay in step.
-3. **CI workflow.** GitHub Actions running pytest, node --test, ruff check, and node --check on push and PR.
-   Accept: workflow passes on main; no behavior change.
-4. **Fix dropped writes in Direct Web Bluetooth.** Replace the "return if writing" guard in _writeRaw with a serial queue; Stop and Pause go to the front.
-   Accept: JS test with a fake characteristic shows a command issued during a heartbeat write is still sent, in order, with Stop first; DeerRun packet bytes unchanged.
-5. **CHANGELOG.md and compatibility table.** Changelog starting at 0.1.0. README table listing DeerRun (Greg's pad, working) and marking SupeRun and FTMS as untested.
-   Accept: docs only.
-6. **Stop priority and safe disconnect in the UI.** Stop is re-sent until the pad reports stopped (bounded retries); Disconnect offers or sends Stop first only if that matches current behavior on Greg's pad. Current disconnect does not send Stop. Start with the retry logic behind the existing Stop path and no change to packet contents.
-   Accept: unit test of the retry helper; behavior on the pad confirmed later (see flagged list) before enabling retries by default if unsure.
-7. **Auto reconnect after unexpected BLE drop (bridge).** On disconnect while previously connected, retry scan and connect with backoff for a limited time; never auto-start the belt.
-   Accept: test with a mocked bleak client; manual check can wait.
-8. **Bridge bind option.** Add --host (default stays 0.0.0.0 so phone access keeps working) and document the LAN exposure; optional token later.
-   Accept: default behavior unchanged; --host 127.0.0.1 works.
-9. **Daily goal counts all of today's sessions.** Use the full session list for the goal instead of the latest 30, or add a separate today total.
-   Accept: unit test with 31+ sessions. The possible double count with live pad counters stays flagged for a pad check.
-10. **Escape preset labels.** Build preset and history rows with textContent instead of innerHTML.
-    Accept: a label containing HTML renders as text.
-11. **pip install path and start instructions.** README section for pip and uvx, plus launchd example for the Mac mini.
-    Accept: docs only; commands verified in a clean venv on the box.
-12. **PWA manifest and icons.** Makes the hosted UI installable on Android.
-    Accept: Lighthouse installability checks pass on a local static server.
-13. **Diagnostics export.** Button that copies connection mode, device name, protocol, and recent raw frames (no personal data) for compatibility reports.
-    Accept: works in both transports; nothing sent anywhere.
-14. **FTMS paused state and speed limits in the browser.** Subscribe to FTMS Machine Status / Control Point indications if available; read Supported Speed Range.
-    Accept: parser tests; stays behind FTMS branch so DeerRun is untouched. Real FTMS behavior unverified.
-15. **Bridge API docs for the menu bar app.** Document REST and WebSocket payloads in docs/API.md.
-    Accept: docs only.
-16. **FTMS support in the Python bridge.** New module, selected by advertised service; DeerRun path unchanged.
-    Accept: unit tests with fake GATT; real FTMS pad test flagged.
+Native GitHub blocked-by edges could not be written from this environment. Each blocked ticket carries a `Blocked by:` line instead.
 
-## Headline track items (after Phase 0)
+## Phase 0, in order
 
-- macOS: menu bar prototype as a client of the bridge (Swift, built on the Mac mini), then global hotkeys, launch at login, reconnect.
-- Android: PWA check on Greg's Pixel, then native Kotlin app skeleton with protocol tests ported from fixtures.
+1. [#3 Pin DeerRun 0xFBA0 protocol bytes with Python tests](https://github.com/gbird3/open-walkpad/issues/3). AFK. Unblocked.
+2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Blocked by #3.
+3. [#12 Run protocol tests and lint in CI](https://github.com/gbird3/open-walkpad/issues/12). AFK. Blocked by #3 and #9.
+4. [#13 Queue Direct Web Bluetooth writes and give Stop priority](https://github.com/gbird3/open-walkpad/issues/13). AFK. Blocked by #9.
+5. [#4 Add changelog, contributing notes, and a conservative compatibility table](https://github.com/gbird3/open-walkpad/issues/4). AFK. Unblocked.
+6. [#15 Add a tested Stop retry helper without changing pad defaults](https://github.com/gbird3/open-walkpad/issues/15). AFK. Blocked by #13.
+7. [#14 Retry Bridge reconnect after an unexpected Bluetooth drop](https://github.com/gbird3/open-walkpad/issues/14). AFK. Blocked by #12.
+8. [#5 Add a Bridge bind option and document LAN exposure](https://github.com/gbird3/open-walkpad/issues/5). AFK. Unblocked.
+9. [#7 Count every session from today in the Daily goal](https://github.com/gbird3/open-walkpad/issues/7). AFK. Unblocked. Double counting with live pad counters stays on #10.
+10. [#6 Escape preset labels in the web UI](https://github.com/gbird3/open-walkpad/issues/6). AFK. Unblocked.
+11. [#8 Document pip and uvx install paths](https://github.com/gbird3/open-walkpad/issues/8). AFK. Unblocked.
+12. [#10 HITL: record DeerRun pad checks for counters, Bluetooth drop, and Stop defaults](https://github.com/gbird3/open-walkpad/issues/10). HITL. Unblocked.
+13. [#11 HITL: enable GitHub Pages and verify the hosted static UI](https://github.com/gbird3/open-walkpad/issues/11). HITL. Unblocked.
+
+## Later, not in Phase 0
+
+These stay on the roadmap and are not ticketed yet:
+
+- PWA manifest and icons
+- Diagnostics export
+- FTMS 0x1826 paused state and speed limits in the browser
+- Bridge API docs for the menu bar app
+- FTMS 0x1826 support in the Bridge
+- macOS menu bar prototype
+- Android PWA check, then a native app skeleton
 
 ## Needs Greg's pad (physical test)
 
-- Confirm daily goal double counting behavior and whether counters reset between walks.
+Tracked by #10:
+
+- Confirm Daily goal double counting behavior and whether counters reset between walks.
 - Confirm whether the belt keeps running or stops when Bluetooth drops.
-- Any change to Stop, Disconnect or speed handling defaults.
-- FTMS testing needs an FTMS pad; other PitPat layouts need those pads. SupeRun needs a recorded test on a SupeRun pad.
+- Any change to Stop, Disconnect, or speed handling defaults.
+- FTMS testing needs an FTMS pad. SupeRun needs a recorded test on a SupeRun pad.
 
 ## Needs Greg's authority
 
-- Enabling GitHub Pages (publishes a public site).
-- Apple Developer account for signing and notarizing the menu bar app; Mac App Store.
-- Google Play developer account and store listing; release signing keys.
-- Posting or announcing on Reddit, HN, X, or contacting other projects.
-- License changes.
+- Enabling GitHub Pages: #11
+- Apple Developer account for signing and notarizing the menu bar app; Mac App Store
+- Google Play developer account and store listing; release signing keys
+- Posting or announcing on Reddit, HN, X, or contacting other projects
+- License changes
