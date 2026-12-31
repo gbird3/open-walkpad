@@ -21,13 +21,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     private var statusItemController: StatusItemController?
     private var chrome: AppChrome?
+    private var installMover: InstallMover?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         let status = StatusItemController(model: model)
         statusItemController = status
         chrome = AppChrome(model: model, statusItemController: status)
+        installMover = InstallMover(model: model)
         hideStrayWindows()
+        DispatchQueue.main.async { [weak self] in
+            self?.installMover?.considerPrompt()
+        }
         DispatchQueue.main.async { [weak self] in
             self?.hideStrayWindows()
         }
