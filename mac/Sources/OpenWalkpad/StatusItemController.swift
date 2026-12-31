@@ -60,6 +60,7 @@ final class StatusItemController: NSObject {
     private func configureButton() {
         guard let button = statusItem.button else { return }
         button.imagePosition = .imageLeading
+        button.font = NSFont.monospacedDigitSystemFont(ofSize: 13, weight: .medium)
         button.target = self
         button.action = #selector(togglePanel(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])

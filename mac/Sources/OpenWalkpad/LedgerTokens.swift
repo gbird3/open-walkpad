@@ -142,6 +142,7 @@ enum LedgerSize {
     static let groupRadius: CGFloat = 12
     static let stopHeight: CGFloat = 48
     static let stepper: CGFloat = 38
+    static let compactStepper: CGFloat = 32
     static let padding: CGFloat = 12
     static let sectionGap: CGFloat = 10
 }

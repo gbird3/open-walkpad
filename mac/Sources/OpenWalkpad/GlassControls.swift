@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct NeutralGlassButton: View {
@@ -50,6 +51,7 @@ struct StopGlassButton: View {
     let pending: Bool
     let reduceTransparency: Bool
     let palette: LedgerPalette
+    var showsHint = true
     let action: () -> Void
 
     @State private var hovering = false
@@ -71,12 +73,14 @@ struct StopGlassButton: View {
                 }
                 .foregroundStyle(labelColor)
 
-                HStack {
-                    Spacer()
-                    Text("⌃⌥S")
-                        .font(.system(size: 10.5, weight: .regular))
-                        .foregroundStyle(enabled ? palette.stopHint : palette.stopDisabledLabel)
-                        .padding(.trailing, 10)
+                if showsHint {
+                    HStack {
+                        Spacer()
+                        Text("⌃⌥S")
+                            .font(.system(size: 10.5, weight: .regular))
+                            .foregroundStyle(enabled ? palette.stopHint : palette.stopDisabledLabel)
+                            .padding(.trailing, 10)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, minHeight: LedgerSize.stopHeight)
@@ -115,8 +119,9 @@ struct StopGlassButton: View {
 
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+            .scaleEffect(!reduceMotion && configuration.isPressed ? 0.97 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.08), value: configuration.isPressed)
     }
 }

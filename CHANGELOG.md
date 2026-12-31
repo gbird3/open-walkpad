@@ -12,3 +12,4 @@
 - Save Mac walks locally. Pause keeps one session open, and Stop saves it. An unexpected Bluetooth drop reconnects without starting the belt and says the belt may still be moving.
 - Drive the Mac daily goal from saved sessions and the Settings step goal. The desk-break reminder uses the Settings interval and posts a local notification.
 - Add an opt-in Apple Health hand-off. A finished walk can be passed to a user-installed Shortcut. The Mac app does not write HealthKit. Setup is in docs/APPLE_HEALTH.md.
+- Polish the Mac popover against Ledger: compact steppers, Stop without the shortcut hint in compact mode, shortcut key caps, menu bar speed type, VoiceOver labels, and reduced motion.

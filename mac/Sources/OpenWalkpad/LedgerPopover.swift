@@ -267,7 +267,7 @@ struct LedgerPopover: View {
     private func speedBlock(_ palette: LedgerPalette) -> some View {
         VStack(spacing: 4) {
             HStack {
-                stepperButton("minus", enabled: model.canDecreaseSpeed, palette: palette) {
+                stepperButton("minus", enabled: model.canDecreaseSpeed, palette: palette, size: model.compact ? LedgerSize.compactStepper : LedgerSize.stepper) {
                     model.nudgeSpeed(-BeltControl.speedStepMph)
                 }
                 Spacer()
@@ -281,7 +281,7 @@ struct LedgerPopover: View {
                         .foregroundStyle(palette.muted)
                 }
                 Spacer()
-                stepperButton("plus", enabled: model.canIncreaseSpeed, palette: palette) {
+                stepperButton("plus", enabled: model.canIncreaseSpeed, palette: palette, size: model.compact ? LedgerSize.compactStepper : LedgerSize.stepper) {
                     model.nudgeSpeed(BeltControl.speedStepMph)
                 }
             }
@@ -299,18 +299,18 @@ struct LedgerPopover: View {
             let limit = model.lastStatus?.maxSpeedMph ?? 3.7
             return String(format: "Target %.1f mph · limit %.1f", target, limit)
         case .paused:
-            return String(format: "Paused · resumes at %.1f mph", model.lastStatus?.targetSpeedMph ?? 0)
+            return String(format: "Walk saved · resumes at %.1f mph", model.lastStatus?.targetSpeedMph ?? model.targetMph)
         default:
             return String(format: "Starts at %.1f mph", model.targetMph)
         }
     }
 
-    private func stepperButton(_ system: String, enabled: Bool, palette: LedgerPalette, action: @escaping () -> Void) -> some View {
+    private func stepperButton(_ system: String, enabled: Bool, palette: LedgerPalette, size: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: system)
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(palette.muted)
-                .frame(width: LedgerSize.stepper, height: LedgerSize.stepper)
+                .frame(width: size, height: size)
                 .background(palette.raised)
                 .clipShape(Circle())
         }
@@ -357,6 +357,7 @@ struct LedgerPopover: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!model.isConnected)
+                .accessibilityLabel("\(item.name), \(String(format: "%.1f", item.mph)) miles per hour")
             }
         }
         .padding(3)
@@ -449,6 +450,7 @@ struct LedgerPopover: View {
                 pending: model.stopPending,
                 reduceTransparency: reduceTransparency,
                 palette: palette,
+                showsHint: !model.compact,
                 action: { model.stop() }
             )
         }
