@@ -1,0 +1,427 @@
+import SwiftUI
+import PadSession
+import DeerRunProtocol
+
+struct LedgerPopover: View {
+    @ObservedObject var model: AppModel
+    @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        let palette = LedgerPalette.current(colorScheme)
+        VStack(alignment: .leading, spacing: LedgerSize.sectionGap) {
+            header(palette)
+            if model.pairingVisible {
+                pairingPanel(palette)
+            } else {
+                if showsBanner {
+                    banner(palette)
+                }
+                speedBlock(palette)
+                if !model.compact {
+                    speedBar(palette)
+                    presets(palette)
+                    stats(palette)
+                    dailyGoal(palette)
+                } else {
+                    Text("\(model.durationText) · \(model.distanceText) · \(model.stepsText) steps")
+                        .font(.system(size: 12).monospacedDigit())
+                        .foregroundStyle(palette.muted)
+                        .frame(maxWidth: .infinity)
+                }
+                controls(palette)
+                if !model.isConnected {
+                    Text("Stop cannot reach the pad while disconnected.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(palette.muted)
+                        .frame(maxWidth: .infinity)
+                }
+                if !model.compact {
+                    footer(palette)
+                }
+            }
+        }
+        .padding(LedgerSize.padding)
+        .frame(width: model.compact ? LedgerSize.compactWidth : LedgerSize.popoverWidth)
+        .background(popoverBackground(palette))
+        .clipShape(RoundedRectangle(cornerRadius: LedgerSize.popoverRadius, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: LedgerSize.popoverRadius, style: .continuous)
+                .stroke(Color.white.opacity(colorScheme == .dark ? 0.12 : 0.55), lineWidth: 1)
+        )
+    }
+
+    private var showsBanner: Bool {
+        !model.isConnected
+    }
+
+    private func popoverBackground(_ palette: LedgerPalette) -> some View {
+        Group {
+            if reduceTransparency {
+                palette.surface
+            } else {
+                palette.material
+                    .background(.ultraThinMaterial)
+            }
+        }
+    }
+
+    private func header(_ palette: LedgerPalette) -> some View {
+        HStack(spacing: 8) {
+            Image(nsImage: BeltGlyph.headerImage(
+                fill: NSColor(palette.primary),
+                glyph: NSColor(palette.onPrimary)
+            ))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(model.padTitle)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(palette.ink)
+                    .lineLimit(1)
+                Text(model.connectionDetail)
+                    .font(.system(size: 11))
+                    .foregroundStyle(palette.muted)
+                    .lineLimit(1)
+            }
+            Spacer(minLength: 6)
+            statusChip(palette)
+            Button {
+                model.compact.toggle()
+            } label: {
+                Image(systemName: "rectangle.split.2x1")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(palette.muted)
+                    .frame(width: 26, height: 26)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(model.compact ? "Show expanded view" : "Show compact view")
+        }
+    }
+
+    private func statusChip(_ palette: LedgerPalette) -> some View {
+        let text = model.chipText
+        let colors = chipColors(text, palette)
+        return HStack(spacing: 5) {
+            Circle()
+                .strokeBorder(colors.dot, lineWidth: text == "Disconnected" ? 1.4 : 0)
+                .background(Circle().fill(text == "Disconnected" ? Color.clear : colors.dot))
+                .frame(width: 7, height: 7)
+            Text(text)
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(palette.ink)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(colors.background)
+        .clipShape(Capsule())
+        .fixedSize()
+    }
+
+    private func chipColors(_ text: String, _ palette: LedgerPalette) -> (dot: Color, background: Color) {
+        switch text {
+        case "Running": return (palette.running, palette.runningSoft)
+        case "Paused": return (palette.paused, palette.pausedSoft)
+        case "Connecting", "Reconnecting", "Disconnected": return (palette.disconnected, palette.disconnectedSoft)
+        default: return (palette.stopped, palette.stoppedSoft)
+        }
+    }
+
+    private func banner(_ palette: LedgerPalette) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(bannerTitle)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(palette.ink)
+            Text(bannerBody)
+                .font(.system(size: 12))
+                .foregroundStyle(palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if let error = model.lastError {
+                Text(error)
+                    .font(.system(size: 12))
+                    .foregroundStyle(palette.danger)
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                if model.savedPadID != nil {
+                    Button("Reconnect") { model.reconnect() }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(palette.ink)
+                }
+                Button(model.savedPadID == nil ? "Pair…" : "Pair another pad…") {
+                    model.startPairing()
+                }
+                .buttonStyle(.plain)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(palette.ink)
+            }
+        }
+        .padding(10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(palette.disconnectedSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private var bannerTitle: String {
+        if !model.bluetoothAvailable { return "Bluetooth unavailable." }
+        switch model.phase {
+        case .connecting, .scanning: return "Connecting to \(model.padTitle)."
+        case .reconnecting: return "Reconnecting to \(model.padTitle)."
+        case .disconnected: return "\(model.padTitle) is disconnected."
+        default: return "No walking pad connected."
+        }
+    }
+
+    private var bannerBody: String {
+        if !model.bluetoothAvailable {
+            return "Turn on Bluetooth to pair. Connecting never starts the belt."
+        }
+        switch model.phase {
+        case .connecting, .scanning:
+            return "Waiting for Bluetooth. The belt will not start on its own."
+        case .reconnecting:
+            return "The belt may still be moving; use the pad's remote or power switch to stop it."
+        case .disconnected:
+            return "The belt may still be moving; use the pad's remote or power switch."
+        default:
+            return "Pair a nearby pad to show live speed. Connecting never starts the belt."
+        }
+    }
+
+    private func pairingPanel(_ palette: LedgerPalette) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Choose your walking pad")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(palette.ink)
+            Text("Turn on your pad. Close other apps that may be connected to it. Listing a device is not a compatibility claim.")
+                .font(.system(size: 12))
+                .foregroundStyle(palette.muted)
+            if model.nearbyPads.isEmpty {
+                Text(model.bluetoothAvailable ? "Scanning for nearby pads…" : "Bluetooth unavailable.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(palette.muted)
+                    .padding(.vertical, 8)
+            } else {
+                ForEach(model.nearbyPads) { pad in
+                    Button {
+                        model.selectPad(pad)
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(pad.name)
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundStyle(palette.ink)
+                                Text(signalLabel(pad.rssi))
+                                    .font(.system(size: 11))
+                                    .foregroundStyle(palette.muted)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(palette.muted)
+                        }
+                        .padding(8)
+                        .background(palette.groupFill)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            Button("Cancel") { model.cancelPairing() }
+                .buttonStyle(.plain)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(palette.ink)
+        }
+        .padding(10)
+        .background(palette.disconnectedSoft)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func signalLabel(_ rssi: Int) -> String {
+        if rssi >= -60 { return "Strong signal" }
+        if rssi >= -75 { return "Medium signal" }
+        return "Weak signal"
+    }
+
+    private func speedBlock(_ palette: LedgerPalette) -> some View {
+        VStack(spacing: 4) {
+            HStack {
+                stepperButton("minus", palette: palette)
+                Spacer()
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(model.speedMphText)
+                        .font(.system(size: model.compact ? 36 : 56, weight: .medium).monospacedDigit())
+                        .foregroundStyle(model.isConnected ? palette.ink : palette.muted)
+                        .tracking(-2.5)
+                    Text("mph")
+                        .font(.system(size: 13, weight: .medium))
+                        .foregroundStyle(palette.muted)
+                }
+                Spacer()
+                stepperButton("plus", palette: palette)
+            }
+            Text(speedCaption)
+                .font(.system(size: 11))
+                .foregroundStyle(palette.muted)
+        }
+    }
+
+    private var speedCaption: String {
+        if !model.isConnected { return "Last reported speed" }
+        switch model.lastBeltState {
+        case .running, .starting:
+            let target = model.lastStatus?.targetSpeedMph ?? 0
+            let limit = model.lastStatus?.maxSpeedMph ?? 3.7
+            return String(format: "Target %.1f mph · limit %.1f", target, limit)
+        case .paused:
+            return String(format: "Paused · resumes at %.1f mph", model.lastStatus?.targetSpeedMph ?? 0)
+        default:
+            return "Starts at 1.2 mph"
+        }
+    }
+
+    private func stepperButton(_ system: String, palette: LedgerPalette) -> some View {
+        Image(systemName: system)
+            .font(.system(size: 16, weight: .medium))
+            .foregroundStyle(palette.muted)
+            .frame(width: LedgerSize.stepper, height: LedgerSize.stepper)
+            .background(palette.raised)
+            .clipShape(Circle())
+            .opacity(0.7)
+            .accessibilityHidden(true)
+    }
+
+    private func speedBar(_ palette: LedgerPalette) -> some View {
+        GeometryReader { geo in
+            let maxMph = max(model.lastStatus?.maxSpeedMph ?? 3.7, 0.1)
+            let fraction = model.lastBeltState == .running
+                ? min(1, (model.lastStatus?.speedMph ?? 0) / maxMph)
+                : 0
+            ZStack(alignment: .leading) {
+                Capsule().fill(palette.raised)
+                Capsule()
+                    .fill(palette.running)
+                    .frame(width: geo.size.width * fraction)
+            }
+        }
+        .frame(height: 4)
+    }
+
+    private func presets(_ palette: LedgerPalette) -> some View {
+        let items = [("1.2", "Typing"), ("1.8", "Walking"), ("2.2", "Calls"), ("2.6", "Brisk")]
+        return HStack(spacing: 4) {
+            ForEach(items, id: \.0) { item in
+                VStack(spacing: 1) {
+                    Text(item.0)
+                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                    Text(item.1)
+                        .font(.system(size: 10.5))
+                        .foregroundStyle(palette.muted)
+                }
+                .foregroundStyle(palette.ink)
+                .frame(maxWidth: .infinity, minHeight: 40)
+            }
+        }
+        .padding(3)
+        .background(palette.raised.opacity(0.85))
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .opacity(model.isConnected ? 1 : 0.55)
+    }
+
+    private func stats(_ palette: LedgerPalette) -> some View {
+        HStack(spacing: 0) {
+            statColumn("Time", model.durationText, palette)
+            Divider().overlay(palette.line)
+            statColumn("Distance", model.distanceText, palette)
+            Divider().overlay(palette.line)
+            statColumn("Steps", model.stepsText, palette)
+        }
+        .padding(.vertical, 8)
+        .background(palette.groupFill)
+        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+
+    private func statColumn(_ label: String, _ value: String, _ palette: LedgerPalette) -> some View {
+        VStack(spacing: 2) {
+            Text(label)
+                .font(.system(size: 11, weight: .medium))
+                .foregroundStyle(palette.muted)
+            Text(value)
+                .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                .foregroundStyle(palette.ink)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func dailyGoal(_ palette: LedgerPalette) -> some View {
+        let steps = model.lastStatus?.steps ?? 0
+        let goal = 8000
+        let progress = min(1, Double(steps) / Double(goal))
+        return HStack(spacing: 10) {
+            ZStack {
+                Circle().stroke(palette.line, lineWidth: 4)
+                Circle()
+                    .trim(from: 0, to: progress)
+                    .stroke(palette.running, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            .frame(width: 38, height: 38)
+            .padding(2)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text("Today")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(palette.ink)
+                    Spacer()
+                    Text("\(model.stepsText) / 8,000 steps")
+                        .font(.system(size: 12).monospacedDigit())
+                        .foregroundStyle(palette.ink)
+                }
+                Text("\(Int(progress * 100))% of daily goal")
+                    .font(.system(size: 11))
+                    .foregroundStyle(palette.muted)
+            }
+        }
+    }
+
+    private func controls(_ palette: LedgerPalette) -> some View {
+        let running = model.lastBeltState == .running || model.lastBeltState == .starting
+        let paused = model.lastBeltState == .paused
+        let title = running ? "Pause" : (paused ? "Resume" : "Start")
+        let icon = running ? "pause.fill" : "play.fill"
+        return HStack(spacing: 6) {
+            NeutralGlassButton(
+                title: title,
+                systemImage: icon,
+                enabled: false,
+                palette: palette,
+                action: {}
+            )
+            .frame(maxWidth: .infinity)
+            .frame(width: 96)
+
+            StopGlassButton(
+                enabled: model.isConnected,
+                pending: model.stopPending,
+                reduceTransparency: reduceTransparency,
+                palette: palette,
+                action: { model.stop() }
+            )
+        }
+    }
+
+    private func footer(_ palette: LedgerPalette) -> some View {
+        VStack(spacing: 8) {
+            Rectangle()
+                .fill(palette.line)
+                .frame(height: 1)
+            HStack {
+                Text("Shortcuts ⌃⌥/")
+                Spacer()
+                Text("Settings ⌘,")
+            }
+            .font(.system(size: 11))
+            .foregroundStyle(palette.muted)
+        }
+    }
+}
