@@ -24,6 +24,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     @Published var openSession: WalkSession?
     @Published var reconnectAttempt = 0
     @Published var lastSavedSession: WalkSession?
+    @Published var deskBreakTick = Date()
     @Published var onboardingStep = 1
     @Published var onboardingDone = false
     let settings = AppSettings()
@@ -39,6 +40,8 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     private var pendingCommand: PendingBeltCommand?
     private var ackTimer: Timer?
     private var deskBreakTimer: Timer?
+    private var deskBreakAnchor = Date()
+    private var scheduledDeskBreakMinutes = -1
     private var reconnectTimer: Timer?
     private var reconnectCancelled = false
     private var ledger = SessionLedger()
@@ -66,7 +69,17 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         if savedPadID != nil {
             pairingVisible = false
         }
+        deskBreakAnchor = Date()
+        DeskBreakNotifier.requestPermission()
         startDeskBreakTimer()
+        settings.objectWillChange
+            .sink { [weak self] _ in
+                guard let self else { return }
+                if self.settings.deskBreakMinutes != self.scheduledDeskBreakMinutes {
+                    self.startDeskBreakTimer()
+                }
+            }
+            .store(in: &settingsObservation)
         if settings.autoReconnect, savedPadID != nil {
             DispatchQueue.main.async { [weak self] in
                 self?.reconnect()
@@ -101,14 +114,37 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     func openPopoverFromSettings() { openPopoverHandler?() }
     func closePopover() { closePopoverHandler?() }
 
+    var todaySteps: Int {
+        DailyProgress.stepsToday(saved: savedSessions, open: openSession, now: Date())
+    }
+
+    var deskBreakMinutesRemaining: Int? {
+        DailyProgress.deskBreakMinutesRemaining(
+            intervalMinutes: settings.deskBreakMinutes,
+            lastBreakAt: deskBreakAnchor,
+            now: deskBreakTick
+        )
+    }
+
     private func startDeskBreakTimer() {
         deskBreakTimer?.invalidate()
+        scheduledDeskBreakMinutes = settings.deskBreakMinutes
+        deskBreakAnchor = Date()
+        deskBreakTick = deskBreakAnchor
         guard settings.deskBreakMinutes > 0 else { return }
-        deskBreakTimer = Timer.scheduledTimer(withTimeInterval: TimeInterval(settings.deskBreakMinutes * 60), repeats: true) { [weak self] _ in
+        deskBreakTimer = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                self?.commandError = "Desk break. Stand up or start a short walk."
+                self?.checkDeskBreak()
             }
         }
+    }
+
+    private func checkDeskBreak() {
+        deskBreakTick = Date()
+        guard let remaining = deskBreakMinutesRemaining, remaining == 0 else { return }
+        DeskBreakNotifier.notify()
+        deskBreakAnchor = Date()
+        deskBreakTick = deskBreakAnchor
     }
 
     var snapshot: PadSessionSnapshot {
