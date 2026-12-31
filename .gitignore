@@ -4,3 +4,6 @@ __pycache__/
 .DS_Store
 sessions.json
 .env
+mac/.build/
+mac/*.app
+mac/*.zip
