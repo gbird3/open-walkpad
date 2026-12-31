@@ -24,7 +24,10 @@ let package = Package(
         .executableTarget(
             name: "OpenWalkpad",
             dependencies: ["DeerRunProtocol", "PadSession"],
-            path: "Sources/OpenWalkpad"
+            path: "Sources/OpenWalkpad",
+            swiftSettings: [
+                .swiftLanguageMode(.v5)
+            ]
         ),
         .testTarget(
             name: "DeerRunProtocolTests",

@@ -39,6 +39,19 @@ The `static/` directory (`index.html`, `styles.css`, `app.js`, `protocol.js`) is
 - **Standard Bluetooth FTMS (`0x1826`)** (supported in Direct Web Bluetooth mode).
 - Includes `scan.py` for discovering nearby BLE devices and inspecting GATT services/notifications.
 
+## Mac menu bar app
+
+The first native slice lives in [`mac/`](mac/). It is a menu bar app with no Dock icon. Build and test:
+
+```bash
+cd mac
+swift test
+./Scripts/build-app.sh
+open ".build/Open Walkpad.app"
+```
+
+The build is unsigned or ad-hoc signed. Connecting never starts the belt. A disconnect does not report the belt as stopped. Only Greg's DeerRun pad (0xFBA0) is verified.
+
 ## Design
 
 Ledger is the approved design system. The Mac menu bar app is the design base. Spec, tokens, and mockups are in [docs/design/DESIGN.md](docs/design/DESIGN.md), [docs/design/tokens.json](docs/design/tokens.json), and [docs/design/img/](docs/design/img/).
