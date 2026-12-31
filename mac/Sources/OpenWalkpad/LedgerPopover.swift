@@ -391,9 +391,9 @@ struct LedgerPopover: View {
     }
 
     private func dailyGoal(_ palette: LedgerPalette) -> some View {
-        let steps = model.lastStatus?.steps ?? 0
+        let steps = model.todaySteps
         let goal = max(model.settings.dailyGoal, 1)
-        let progress = min(1, Double(steps) / Double(goal))
+        let progress = DailyProgress.goalFraction(steps: steps, goal: goal)
         return HStack(spacing: 10) {
             ZStack {
                 Circle().stroke(palette.line, lineWidth: 4)
@@ -410,15 +410,22 @@ struct LedgerPopover: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(palette.ink)
                     Spacer()
-                    Text("\(model.stepsText) / \(goal.formatted()) steps")
+                    Text("\(steps.formatted()) / \(goal.formatted()) steps")
                         .font(.system(size: 12).monospacedDigit())
                         .foregroundStyle(palette.ink)
                 }
-                Text("\(Int(progress * 100))% of daily goal")
+                Text(goalCaption(progress: progress))
                     .font(.system(size: 11))
                     .foregroundStyle(palette.muted)
             }
         }
+    }
+
+    private func goalCaption(progress: Double) -> String {
+        let percent = "\(Int(progress * 100))% of daily goal"
+        guard let remaining = model.deskBreakMinutesRemaining else { return percent }
+        if remaining == 0 { return "\(percent) · desk break now" }
+        return "\(percent) · desk break in \(remaining) min"
     }
 
     private func controls(_ palette: LedgerPalette) -> some View {

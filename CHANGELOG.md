@@ -10,3 +10,4 @@
 - Record Greg's Dec 30, 2026 Mac control test on his DeerRun pad, which advertised as Mindtree-HID. Other models stay untested.
 - Add Mac Quit, including a warning when the belt may still be moving, plus a Settings window, compact mode, the shortcut overlay, and the first-pair flow. Settings come to the front for the accessory app.
 - Save Mac walks locally. Pause keeps one session open, and Stop saves it. An unexpected Bluetooth drop reconnects without starting the belt and says the belt may still be moving.
+- Drive the Mac daily goal from saved sessions and the Settings step goal. The desk-break reminder uses the Settings interval and posts a local notification.
