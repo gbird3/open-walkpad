@@ -1,4 +1,5 @@
 import Foundation
+import PadSession
 import ServiceManagement
 
 struct PresetSetting: Codable, Equatable, Identifiable {
@@ -25,6 +26,8 @@ final class AppSettings: ObservableObject {
     @Published var maxSpeedMph = 3.0
     @Published var speedIncrementMph = 0.1
     @Published var shortcutsEnabled = true
+    @Published var strideMeters = StepCount.defaultStrideMeters
+    @Published var heightMeters = 0.0
     @Published var presets: [PresetSetting] = AppSettings.defaultPresets
     @Published var shortcuts: [ShortcutSetting] = AppSettings.defaultShortcuts
     @Published var launchAtLoginError: String?
@@ -68,12 +71,20 @@ final class AppSettings: ObservableObject {
             speedIncrementMph: speedIncrementMph,
             shortcutsEnabled: shortcutsEnabled,
             healthSync: healthSync,
+            strideMeters: strideMeters,
+            heightMeters: heightMeters,
             presets: presets,
             shortcuts: shortcuts
         )
         if let data = try? JSONEncoder().encode(payload) {
             defaults.set(data, forKey: key)
         }
+    }
+
+    func applyHeightToStride() {
+        guard heightMeters > 0 else { return }
+        strideMeters = StepCount.strideMeters(fromHeightMeters: heightMeters)
+        save()
     }
 
     func restoreShortcutDefaults() {
@@ -114,6 +125,8 @@ final class AppSettings: ObservableObject {
         speedIncrementMph = stored.speedIncrementMph
         shortcutsEnabled = stored.shortcutsEnabled
         healthSync = stored.healthSync
+        if let stride = stored.strideMeters, stride > 0 { strideMeters = stride }
+        heightMeters = stored.heightMeters ?? 0
         if stored.presets.count == 4 { presets = stored.presets }
         if !stored.shortcuts.isEmpty { shortcuts = stored.shortcuts }
     }
@@ -129,6 +142,8 @@ private struct StoredSettings: Codable {
     var speedIncrementMph: Double
     var shortcutsEnabled: Bool
     var healthSync: Bool
+    var strideMeters: Double?
+    var heightMeters: Double?
     var presets: [PresetSetting]
     var shortcuts: [ShortcutSetting]
 }

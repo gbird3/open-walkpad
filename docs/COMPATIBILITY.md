@@ -10,6 +10,8 @@ A pad is listed as supported only after a recorded test. A Bluetooth name or a s
 
 Only this DeerRun pad is verified. The advertised name Mindtree-HID is how this pad appeared during that test. It is not a claim that every Mindtree-HID device works.
 
+Greg later reported that Mac steps stayed at 0 while walking and distance changed. Step reporting on this pad is not yet confirmed from a raw notification sample. See [STEPS.md](STEPS.md).
+
 ## Untested
 
 | Pad or path | Status |

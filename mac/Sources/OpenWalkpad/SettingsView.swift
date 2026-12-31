@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct SettingsView: View {
@@ -8,7 +9,7 @@ struct SettingsView: View {
     var body: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(["General", "Speed", "Shortcuts"], id: \.self) { item in
+                ForEach(["General", "Speed", "Shortcuts", "Advanced"], id: \.self) { item in
                     Button(item) { pane = item }
                         .buttonStyle(.plain)
                         .padding(.horizontal, 10)
@@ -27,6 +28,7 @@ struct SettingsView: View {
                     switch pane {
                     case "Speed": speedPane
                     case "Shortcuts": shortcutsPane
+                    case "Advanced": advancedPane
                     default: generalPane
                     }
                 }
@@ -67,6 +69,17 @@ struct SettingsView: View {
                 TextField("8000", value: $settings.dailyGoal, format: .number)
                     .frame(width: 80)
                     .onSubmit { settings.save() }
+            }
+            settingsRow("Stride length", detail: "Used when the pad reports 0 steps. Default is a typical walking stride.") {
+                TextField("0.76", value: $settings.strideMeters, format: .number)
+                    .frame(width: 70)
+                    .onSubmit { settings.save() }
+                Text("m").foregroundStyle(.secondary)
+            }
+            settingsRow("Height", detail: "Optional. Sets stride to 0.415 × height.") {
+                TextField("m", value: $settings.heightMeters, format: .number)
+                    .frame(width: 70)
+                Button("Use height") { settings.applyHeightToStride() }
             }
             settingsRow("Desk-break reminder", detail: nil) {
                 Picker("", selection: $settings.deskBreakMinutes) {
@@ -150,6 +163,19 @@ struct SettingsView: View {
             Button("Restore defaults") {
                 settings.restoreShortcutDefaults()
                 model.reloadShortcuts()
+            }
+        }
+    }
+
+    private var advancedPane: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Telemetry").font(.headline)
+            Text("Copies the last few minutes of raw pad notifications. Send that sample if steps stay at 0 while distance changes.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button("Copy telemetry log") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(model.copyTelemetryLog(), forType: .string)
             }
         }
     }

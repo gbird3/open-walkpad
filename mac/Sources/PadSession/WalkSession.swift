@@ -8,6 +8,7 @@ public struct WalkSession: Codable, Equatable, Identifiable, Sendable {
     public var durationSec: Int
     public var distanceMi: Double
     public var steps: Int
+    public var stepSource: StepSource
     public var calories: Int
     public var avgSpeedMph: Double
 
@@ -18,6 +19,7 @@ public struct WalkSession: Codable, Equatable, Identifiable, Sendable {
         durationSec: Int,
         distanceMi: Double,
         steps: Int,
+        stepSource: StepSource = .pad,
         calories: Int,
         avgSpeedMph: Double
     ) {
@@ -27,8 +29,22 @@ public struct WalkSession: Codable, Equatable, Identifiable, Sendable {
         self.durationSec = durationSec
         self.distanceMi = distanceMi
         self.steps = steps
+        self.stepSource = stepSource
         self.calories = calories
         self.avgSpeedMph = avgSpeedMph
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        id = try container.decode(String.self, forKey: .id)
+        startedAt = try container.decode(Date.self, forKey: .startedAt)
+        endedAt = try container.decodeIfPresent(Date.self, forKey: .endedAt)
+        durationSec = try container.decode(Int.self, forKey: .durationSec)
+        distanceMi = try container.decode(Double.self, forKey: .distanceMi)
+        steps = try container.decode(Int.self, forKey: .steps)
+        stepSource = try container.decodeIfPresent(StepSource.self, forKey: .stepSource) ?? .pad
+        calories = try container.decode(Int.self, forKey: .calories)
+        avgSpeedMph = try container.decode(Double.self, forKey: .avgSpeedMph)
     }
 }
 
@@ -39,6 +55,8 @@ public struct SessionLedger: Equatable, Sendable {
 
     private var speedSum = 0.0
     private var speedSamples = 0
+    private var baselineDistanceKm = 0.0
+    public var strideMeters = StepCount.defaultStrideMeters
 
     public init(saved: [WalkSession] = []) {
         self.saved = saved
@@ -75,6 +93,7 @@ public struct SessionLedger: Equatable, Sendable {
     private mutating func begin(status: TreadmillStatus, at date: Date) {
         speedSum = 0
         speedSamples = 0
+        baselineDistanceKm = status.distanceKm
         open = WalkSession(
             id: String(Int(date.timeIntervalSince1970 * 1000)),
             startedAt: date,
@@ -90,7 +109,18 @@ public struct SessionLedger: Equatable, Sendable {
     private mutating func update(status: TreadmillStatus) {
         guard var session = open else { return }
         session.durationSec = max(session.durationSec, status.durationSec)
-        session.steps = max(session.steps, status.steps)
+        let walkMeters = StepCount.walkDistanceMeters(currentKm: status.distanceKm, baselineKm: baselineDistanceKm)
+        let resolved = StepCount.resolve(
+            padSteps: status.steps,
+            walkDistanceMeters: walkMeters,
+            strideMeters: strideMeters
+        )
+        session.steps = max(session.steps, resolved.count)
+        if resolved.source == .estimated {
+            session.stepSource = .estimated
+        } else if status.steps > 0 {
+            session.stepSource = .pad
+        }
         session.calories = max(session.calories, status.calories)
         session.distanceMi = max(session.distanceMi, status.distanceMi)
         if status.speedMph > 0 {

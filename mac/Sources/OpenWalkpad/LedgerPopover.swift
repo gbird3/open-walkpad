@@ -27,7 +27,7 @@ struct LedgerPopover: View {
                     stats(palette)
                     dailyGoal(palette)
                 } else {
-                    Text("\(model.durationText) · \(model.distanceText) · \(model.stepsText) steps")
+                    Text("\(model.durationText) · \(model.distanceText) · \(model.stepsText)\(model.resolvedSteps.source == .estimated ? "" : " steps")")
                         .font(.system(size: 12).monospacedDigit())
                         .foregroundStyle(palette.muted)
                         .frame(maxWidth: .infinity)
@@ -372,7 +372,7 @@ struct LedgerPopover: View {
             Divider().overlay(palette.line)
             statColumn("Distance", model.distanceText, palette)
             Divider().overlay(palette.line)
-            statColumn("Steps", model.stepsText, palette)
+            statColumn(model.resolvedSteps.source == .estimated ? "Steps est." : "Steps", model.stepsText, palette)
         }
         .padding(.vertical, 8)
         .background(palette.groupFill)
@@ -467,7 +467,7 @@ struct LedgerPopover: View {
                     .foregroundStyle(palette.muted)
             } else {
                 ForEach(model.savedSessions.prefix(3)) { session in
-                    Text("\(session.durationSec / 60):\(String(format: "%02d", session.durationSec % 60)) · \(String(format: "%.2f", session.distanceMi)) mi · \(session.steps) steps")
+                    Text("\(session.durationSec / 60):\(String(format: "%02d", session.durationSec % 60)) · \(String(format: "%.2f", session.distanceMi)) mi · \(session.stepSource == .estimated ? "~" : "")\(session.steps) steps\(session.stepSource == .estimated ? " est." : "")")
                         .font(.system(size: 11).monospacedDigit())
                         .foregroundStyle(palette.ink)
                 }
