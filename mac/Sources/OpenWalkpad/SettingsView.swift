@@ -187,13 +187,22 @@ struct ShortcutOverlay: View {
                             .foregroundStyle(shortcut.id == "stop" ? stopLabel : .primary)
                         Spacer()
                         Text("⌃⌥\(shortcut.key)")
-                            .font(.body.monospaced())
+                            .font(.system(size: 12, weight: .medium).monospaced())
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 3)
+                            .background(Color.primary.opacity(0.08))
+                            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                     }
                 }
                 HStack {
                     Text("Open Settings")
                     Spacer()
                     Text("⌘,")
+                        .font(.system(size: 12, weight: .medium).monospaced())
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 3)
+                        .background(Color.primary.opacity(0.08))
+                        .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
                 }
             }
             Button("Close", action: onClose)
