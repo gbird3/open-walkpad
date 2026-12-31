@@ -1,0 +1,258 @@
+{
+  "protocol": "DeerRun 0xFBA0",
+  "note": "Pinned from the current Python bridge encoder and decoder. Only Greg's DeerRun pad is verified.",
+  "heartbeat_hex": "6a05fdf843",
+  "commands": [
+    {
+      "name": "stop",
+      "command": 0,
+      "speed_kmh": 0.0,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a1700000000000001005000080000000dba9d76effd43"
+    },
+    {
+      "name": "pause",
+      "command": 2,
+      "speed_kmh": 0.0,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a17000000000000010050000a0000000dba9d76efff43"
+    },
+    {
+      "name": "start",
+      "command": 4,
+      "speed_kmh": 0.0,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a17000000000000010050000c0000000dba9d76eff943"
+    },
+    {
+      "name": "set_speed_2_4",
+      "command": 4,
+      "speed_kmh": 2.4,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a17000000000960050050000c0000000dba9d76ef9443"
+    },
+    {
+      "name": "set_speed_min",
+      "command": 4,
+      "speed_kmh": 1.0,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a170000000003e8050050000c0000000dba9d76ef1643"
+    },
+    {
+      "name": "set_speed_max",
+      "command": 4,
+      "speed_kmh": 6.0,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a17000000001770050050000c0000000dba9d76ef9a43"
+    },
+    {
+      "name": "set_speed_below_min",
+      "command": 4,
+      "speed_kmh": 0.5,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a170000000003e8050050000c0000000dba9d76ef1643"
+    },
+    {
+      "name": "set_speed_above_max",
+      "command": 4,
+      "speed_kmh": 9.0,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a17000000001770050050000c0000000dba9d76ef9a43"
+    },
+    {
+      "name": "set_speed_zero",
+      "command": 4,
+      "speed_kmh": 0.0,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a17000000000000010050000c0000000dba9d76eff943"
+    },
+    {
+      "name": "set_speed_negative",
+      "command": 4,
+      "speed_kmh": -1.0,
+      "mph_display": true,
+      "weight_kg": 80,
+      "hex": "6a1700000000fc18050050000c0000000dba9d76ef1943"
+    },
+    {
+      "name": "set_speed_2_4_kmh",
+      "command": 4,
+      "speed_kmh": 2.4,
+      "mph_display": false,
+      "weight_kg": 80,
+      "hex": "6a1700000000096005005000040000000dba9d76ef9c43"
+    },
+    {
+      "name": "stop_kmh",
+      "command": 0,
+      "speed_kmh": 0.0,
+      "mph_display": false,
+      "weight_kg": 80,
+      "hex": "6a1700000000000001005000000000000dba9d76eff543"
+    }
+  ],
+  "telemetry": [
+    {
+      "name": "running_mph_0x66",
+      "hex": "6635000708070800000334000000000006e4002a0019d93000008817700000004445455252554e53455249414c313233000000ba43",
+      "belt_state": "running",
+      "speed_kmh": 1.8,
+      "target_speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "steps": 1764,
+      "calories": 42,
+      "duration_sec": 1694,
+      "unit_mode": "mph",
+      "max_speed_kmh": 6.0,
+      "serial": "DEERRUNSERIAL123"
+    },
+    {
+      "name": "running_kmh_0x67",
+      "hex": "6741000708070800000334000000000006e4002a0019d9300000081770000000000000000000000000000000000000000000000000000000000000000000002143",
+      "belt_state": "running",
+      "speed_kmh": 1.8,
+      "target_speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "steps": 1764,
+      "calories": 42,
+      "duration_sec": 1694,
+      "unit_mode": "kmh",
+      "max_speed_kmh": 6.0,
+      "serial": ""
+    },
+    {
+      "name": "stopped",
+      "hex": "6635000708070800000334000000000006e4002a0019d93000000017700000004445455252554e53455249414c3132330000003243",
+      "belt_state": "stopped",
+      "speed_kmh": 1.8,
+      "target_speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "steps": 1764,
+      "calories": 42,
+      "duration_sec": 1694,
+      "unit_mode": "kmh",
+      "max_speed_kmh": 6.0,
+      "serial": "DEERRUNSERIAL123"
+    },
+    {
+      "name": "starting",
+      "hex": "6635000708070800000334000000000006e4002a0019d93000001817700000004445455252554e53455249414c3132330000002a43",
+      "belt_state": "starting",
+      "speed_kmh": 1.8,
+      "target_speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "steps": 1764,
+      "calories": 42,
+      "duration_sec": 1694,
+      "unit_mode": "kmh",
+      "max_speed_kmh": 6.0,
+      "serial": "DEERRUNSERIAL123"
+    },
+    {
+      "name": "running",
+      "hex": "6635000708070800000334000000000006e4002a0019d93000000817700000004445455252554e53455249414c3132330000003a43",
+      "belt_state": "running",
+      "speed_kmh": 1.8,
+      "target_speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "steps": 1764,
+      "calories": 42,
+      "duration_sec": 1694,
+      "unit_mode": "kmh",
+      "max_speed_kmh": 6.0,
+      "serial": "DEERRUNSERIAL123"
+    },
+    {
+      "name": "paused",
+      "hex": "6635000708070800000334000000000006e4002a0019d93000001017700000004445455252554e53455249414c3132330000002243",
+      "belt_state": "paused",
+      "speed_kmh": 1.8,
+      "target_speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "steps": 1764,
+      "calories": 42,
+      "duration_sec": 1694,
+      "unit_mode": "kmh",
+      "max_speed_kmh": 6.0,
+      "serial": "DEERRUNSERIAL123"
+    },
+    {
+      "name": "paused_mph",
+      "hex": "6635000708070800000334000000000006e4002a0019d93000009017700000004445455252554e53455249414c313233000000a243",
+      "belt_state": "paused",
+      "speed_kmh": 1.8,
+      "target_speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "steps": 1764,
+      "calories": 42,
+      "duration_sec": 1694,
+      "unit_mode": "mph",
+      "max_speed_kmh": 6.0,
+      "serial": "DEERRUNSERIAL123"
+    },
+    {
+      "name": "max_speed_too_low",
+      "hex": "6635000708070800000334000000000006e4002a0019d93000008803e80000004445455252554e53455249414c3132330000003643",
+      "belt_state": "running",
+      "speed_kmh": 1.8,
+      "target_speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "steps": 1764,
+      "calories": 42,
+      "duration_sec": 1694,
+      "unit_mode": "mph",
+      "max_speed_kmh": 6.0,
+      "serial": "DEERRUNSERIAL123"
+    },
+    {
+      "name": "max_speed_in_range",
+      "hex": "6635000708070800000334000000000006e4002a0019d9300000881b580000004445455252554e53455249414c3132330000009e43",
+      "belt_state": "running",
+      "speed_kmh": 1.8,
+      "target_speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "steps": 1764,
+      "calories": 42,
+      "duration_sec": 1694,
+      "unit_mode": "mph",
+      "max_speed_kmh": 7.0,
+      "serial": "DEERRUNSERIAL123"
+    }
+  ],
+  "invalid_telemetry": [
+    {
+      "name": "short_frame",
+      "hex": "6635000708070800000334000000000006e4002a",
+      "decode": null
+    },
+    {
+      "name": "bad_header",
+      "hex": "6535000708070800000334000000000006e4002a0019d93000008817700000004445455252554e53455249414c313233000000ba43",
+      "decode": null
+    },
+    {
+      "name": "bad_checksum",
+      "hex": "6635000708070800000334000000000006e4002a0019d93000008817700000004445455252554e53455249414c3132330000004543",
+      "decode": null
+    },
+    {
+      "name": "bad_trailer",
+      "hex": "6635000708070800000334000000000006e4002a0019d93000008817700000004445455252554e53455249414c313233000000ba00",
+      "decode": null
+    },
+    {
+      "name": "empty",
+      "hex": "",
+      "decode": null
+    }
+  ]
+}

@@ -14,15 +14,15 @@ Design: [docs/design/DESIGN.md](docs/design/DESIGN.md). Spec: [#18](https://gith
 
 Phase 0 fixtures the Mac protocol port depends on:
 
-1. [#3 Pin DeerRun 0xFBA0 protocol bytes with Python tests](https://github.com/gbird3/open-walkpad/issues/3). AFK. Unblocked.
-2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Blocked by #3.
+1. [#3 Pin DeerRun 0xFBA0 protocol bytes with Python tests](https://github.com/gbird3/open-walkpad/issues/3). AFK. Done.
+2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Unblocked.
 
 Mac tickets:
 
-1. [#19 Port DeerRun 0xFBA0 protocol to Swift and unit test it](https://github.com/gbird3/open-walkpad/issues/19). AFK. Bytes pinned to the current Python and JavaScript encoder. Shared Phase 0 fixture files can still land in #3 and #9.
-2. [#21 Add the Mac menu bar shell and Ledger popover chrome](https://github.com/gbird3/open-walkpad/issues/21). AFK. Blocked by #19.
-3. [#22 Pair, connect, and show live DeerRun telemetry in the Mac popover](https://github.com/gbird3/open-walkpad/issues/22). AFK. Blocked by #19 and #21. Hardware proof waits for #26.
-4. [#23 Add Mac Start, Pause, Resume, Stop, speed, and presets](https://github.com/gbird3/open-walkpad/issues/23). AFK. Blocked by #22. Hardware confirmation stays on #26.
+1. [#19 Port DeerRun 0xFBA0 protocol to Swift and unit test it](https://github.com/gbird3/open-walkpad/issues/19). AFK. Done.
+2. [#21 Add the Mac menu bar shell and Ledger popover chrome](https://github.com/gbird3/open-walkpad/issues/21). AFK. Done.
+3. [#22 Pair, connect, and show live DeerRun telemetry in the Mac popover](https://github.com/gbird3/open-walkpad/issues/22). AFK. Done.
+4. [#23 Add Mac Start, Pause, Resume, Stop, speed, and presets](https://github.com/gbird3/open-walkpad/issues/23). AFK. Done.
 5. [#25 Save Mac sessions and show reconnect banners without starting the belt](https://github.com/gbird3/open-walkpad/issues/25). AFK. Done.
 6. [#24 Add Mac compact mode, shortcuts, Settings, and first-pair flow](https://github.com/gbird3/open-walkpad/issues/24). AFK. Done.
 7. [#20 Restyle the existing web UI to Ledger tokens](https://github.com/gbird3/open-walkpad/issues/20). AFK. Unblocked.
@@ -31,8 +31,8 @@ Mac tickets:
 
 ## Phase 0 AFK, in order
 
-1. [#3 Pin DeerRun 0xFBA0 protocol bytes with Python tests](https://github.com/gbird3/open-walkpad/issues/3). AFK. Unblocked.
-2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Blocked by #3.
+1. [#3 Pin DeerRun 0xFBA0 protocol bytes with Python tests](https://github.com/gbird3/open-walkpad/issues/3). AFK. Done.
+2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Unblocked.
 3. [#13 Queue Direct Web Bluetooth writes and give Stop priority](https://github.com/gbird3/open-walkpad/issues/13). AFK. Blocked by #9.
 4. [#4 Add changelog, contributing notes, and a conservative compatibility table](https://github.com/gbird3/open-walkpad/issues/4). AFK. Unblocked.
 5. [#15 Add a tested Stop retry helper without changing pad defaults](https://github.com/gbird3/open-walkpad/issues/15). AFK. Blocked by #13.
