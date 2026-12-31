@@ -5,7 +5,7 @@ import PadSession
 @MainActor
 final class InstallMover {
     private let model: AppModel
-    private var deferred = false
+    private var shownThisLaunch = false
     private let defaultsKey = "installPromptDontAskAgain"
     private let destination = URL(fileURLWithPath: "/Applications/Open Walkpad.app")
 
@@ -17,15 +17,15 @@ final class InstallMover {
     }
 
     func considerPrompt() {
+        // Telemetry calls this on every frame. Ask once per launch, and only after a moving belt stops.
+        guard !shownThisLaunch else { return }
         let path = Bundle.main.bundleURL.path
         let dontAsk = UserDefaults.standard.bool(forKey: defaultsKey)
         switch InstallPolicy.decision(bundlePath: path, dontAskAgain: dontAsk, beltState: model.lastBeltState) {
-        case .skip:
-            deferred = false
-        case .deferUntilBeltStops:
-            deferred = true
+        case .skip, .deferUntilBeltStops:
+            break
         case .prompt:
-            deferred = false
+            shownThisLaunch = true
             presentPrompt()
         }
     }
