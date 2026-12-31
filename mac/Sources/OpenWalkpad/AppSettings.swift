@@ -67,7 +67,7 @@ final class AppSettings: ObservableObject {
             maxSpeedMph: maxSpeedMph,
             speedIncrementMph: speedIncrementMph,
             shortcutsEnabled: shortcutsEnabled,
-            healthSync: false,
+            healthSync: healthSync,
             presets: presets,
             shortcuts: shortcuts
         )
@@ -113,7 +113,7 @@ final class AppSettings: ObservableObject {
         maxSpeedMph = stored.maxSpeedMph
         speedIncrementMph = stored.speedIncrementMph
         shortcutsEnabled = stored.shortcutsEnabled
-        healthSync = false
+        healthSync = stored.healthSync
         if stored.presets.count == 4 { presets = stored.presets }
         if !stored.shortcuts.isEmpty { shortcuts = stored.shortcuts }
     }

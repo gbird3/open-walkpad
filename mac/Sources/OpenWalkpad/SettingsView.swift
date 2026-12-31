@@ -59,8 +59,9 @@ struct SettingsView: View {
                     set: { settings.setLaunchAtLogin($0) }
                 )).labelsHidden()
             }
-            settingsRow("Apple Health sync", detail: "Hands completed walks to Apple Health through Shortcuts.") {
-                Toggle("", isOn: .constant(false)).labelsHidden().disabled(true)
+            settingsRow("Apple Health sync", detail: model.healthHandoffError ?? "Hands completed walks to Apple Health through Shortcuts.") {
+                Toggle("", isOn: $settings.healthSync).labelsHidden()
+                    .onChange(of: settings.healthSync) { _, _ in settings.save() }
             }
             settingsRow("Daily goal", detail: "Steps") {
                 TextField("8000", value: $settings.dailyGoal, format: .number)
