@@ -37,6 +37,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     var reloadShortcutsHandler: (() -> Void)?
     var openPopoverHandler: (() -> Void)?
     var closePopoverHandler: (() -> Void)?
+    var beltStateHandler: (() -> Void)?
 
     private var pendingCommand: PendingBeltCommand?
     private var ackTimer: Timer?
@@ -472,6 +473,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     func bluetoothDidReceive(_ status: TreadmillStatus) {
         lastStatus = status
         lastBeltState = status.beltState
+        beltStateHandler?()
         if status.beltState == .running || status.beltState == .starting || status.beltState == .paused {
             if status.targetSpeedMph > 0 {
                 targetMph = status.targetSpeedMph

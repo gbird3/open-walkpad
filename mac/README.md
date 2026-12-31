@@ -10,15 +10,15 @@ swift test
 ./Scripts/build-app.sh
 ```
 
-## Open the unsigned app
+That writes `.build/Open Walkpad.app` and `.build/Open-Walkpad.dmg`.
 
-The build is unsigned or ad-hoc signed. From `mac/`:
+## Install
 
-```bash
-open ".build/Open Walkpad.app"
-```
+Open `Open-Walkpad.dmg` and drag **Open Walkpad** onto **Applications**.
 
-If macOS blocks it, Control-click the app, choose Open, and confirm. Allow Bluetooth when asked. Connecting never starts the belt.
+If the app is opened from somewhere else, such as Downloads or the disk image, it asks **Move Open Walkpad to Applications?** with **Move**, **Not Now**, and **Don't ask again**. Move copies the app into `/Applications`, replaces an older copy there, and reopens from Applications. The prompt waits if the belt is moving.
+
+The build is unsigned or ad-hoc signed. If macOS blocks the app, Control-click it, choose Open, and confirm. Allow Bluetooth when asked. Connecting never starts the belt.
 
 Quit from the popover, the status-item menu, or Command-Q. If the belt may still be moving, the app offers Stop and Quit.
 

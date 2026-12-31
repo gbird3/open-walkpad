@@ -23,3 +23,4 @@ printf 'APPL????' > "$APP/Contents/PkgInfo"
 codesign --force --sign - "$APP" >/dev/null
 
 echo "$APP"
+"$ROOT/Scripts/build-dmg.sh"
