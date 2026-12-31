@@ -23,8 +23,8 @@ Mac tickets:
 2. [#21 Add the Mac menu bar shell and Ledger popover chrome](https://github.com/gbird3/open-walkpad/issues/21). AFK. Blocked by #19.
 3. [#22 Pair, connect, and show live DeerRun telemetry in the Mac popover](https://github.com/gbird3/open-walkpad/issues/22). AFK. Blocked by #19 and #21. Hardware proof waits for #26.
 4. [#23 Add Mac Start, Pause, Resume, Stop, speed, and presets](https://github.com/gbird3/open-walkpad/issues/23). AFK. Blocked by #22. Hardware confirmation stays on #26.
-5. [#25 Save Mac sessions and show reconnect banners without starting the belt](https://github.com/gbird3/open-walkpad/issues/25). AFK. Blocked by #22.
-6. [#24 Add Mac compact mode, shortcuts, Settings, and first-pair flow](https://github.com/gbird3/open-walkpad/issues/24). AFK. Implemented on this branch.
+5. [#25 Save Mac sessions and show reconnect banners without starting the belt](https://github.com/gbird3/open-walkpad/issues/25). AFK. Implemented on this branch.
+6. [#24 Add Mac compact mode, shortcuts, Settings, and first-pair flow](https://github.com/gbird3/open-walkpad/issues/24). AFK. Done.
 7. [#20 Restyle the existing web UI to Ledger tokens](https://github.com/gbird3/open-walkpad/issues/20). AFK. Unblocked.
 8. [#26 HITL: test the Mac menu bar app on Greg's DeerRun pad](https://github.com/gbird3/open-walkpad/issues/26). HITL. Blocked by #23, #24, and #25.
 9. [#27 HITL: Apple Developer signing and notarization for the Mac app](https://github.com/gbird3/open-walkpad/issues/27). HITL. Blocked by #26.

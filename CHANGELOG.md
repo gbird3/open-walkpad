@@ -9,3 +9,4 @@
 - Wire Mac Start, Pause, Resume, Stop, speed steps, and presets to the same DeerRun 0xFBA0 packets as the Python bridge. A preset or speed tap does not start a stopped belt. Stop stays first, and an unconfirmed command is shown in the popover.
 - Record Greg's Dec 30, 2026 Mac control test on his DeerRun pad, which advertised as Mindtree-HID. Other models stay untested.
 - Add Mac Quit, including a warning when the belt may still be moving, plus a Settings window, compact mode, the shortcut overlay, and the first-pair flow. Settings come to the front for the accessory app.
+- Save Mac walks locally. Pause keeps one session open, and Stop saves it. An unexpected Bluetooth drop reconnects without starting the belt and says the belt may still be moving.
