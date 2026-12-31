@@ -75,4 +75,18 @@ struct PadSessionTests {
             ) == .disconnected
         )
     }
+
+    @Test("the popover top sits on the status item bottom with no gap")
+    func popoverAttachesUnderStatusItem() {
+        let status = CGRect(x: 1000, y: 876, width: 36, height: 24)
+        let screen = CGRect(x: 0, y: 0, width: 1440, height: 900)
+        let panel = PopoverPlacement.frame(
+            statusItemFrame: status,
+            panelSize: CGSize(width: 316, height: 560),
+            screenFrame: screen
+        )
+        #expect(PopoverPlacement.gapBelowStatusItem(statusItemFrame: status, panelFrame: panel) == 0)
+        #expect(panel.maxY == status.minY)
+        #expect(panel.midX == status.midX)
+    }
 }
