@@ -30,7 +30,12 @@ struct LedgerPopover: View {
                         .frame(maxWidth: .infinity)
                 }
                 controls(palette)
-                if !model.isConnected {
+                if let commandError = model.commandError {
+                    Text(commandError)
+                        .font(.system(size: 11))
+                        .foregroundStyle(palette.danger)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if !model.isConnected {
                     Text("Stop cannot reach the pad while disconnected.")
                         .font(.system(size: 11))
                         .foregroundStyle(palette.muted)
@@ -246,7 +251,9 @@ struct LedgerPopover: View {
     private func speedBlock(_ palette: LedgerPalette) -> some View {
         VStack(spacing: 4) {
             HStack {
-                stepperButton("minus", palette: palette)
+                stepperButton("minus", enabled: model.canDecreaseSpeed, palette: palette) {
+                    model.nudgeSpeed(-BeltControl.speedStepMph)
+                }
                 Spacer()
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(model.speedMphText)
@@ -258,7 +265,9 @@ struct LedgerPopover: View {
                         .foregroundStyle(palette.muted)
                 }
                 Spacer()
-                stepperButton("plus", palette: palette)
+                stepperButton("plus", enabled: model.canIncreaseSpeed, palette: palette) {
+                    model.nudgeSpeed(BeltControl.speedStepMph)
+                }
             }
             Text(speedCaption)
                 .font(.system(size: 11))
@@ -276,19 +285,23 @@ struct LedgerPopover: View {
         case .paused:
             return String(format: "Paused · resumes at %.1f mph", model.lastStatus?.targetSpeedMph ?? 0)
         default:
-            return "Starts at 1.2 mph"
+            return String(format: "Starts at %.1f mph", model.targetMph)
         }
     }
 
-    private func stepperButton(_ system: String, palette: LedgerPalette) -> some View {
-        Image(systemName: system)
-            .font(.system(size: 16, weight: .medium))
-            .foregroundStyle(palette.muted)
-            .frame(width: LedgerSize.stepper, height: LedgerSize.stepper)
-            .background(palette.raised)
-            .clipShape(Circle())
-            .opacity(0.7)
-            .accessibilityHidden(true)
+    private func stepperButton(_ system: String, enabled: Bool, palette: LedgerPalette, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: system)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(palette.muted)
+                .frame(width: LedgerSize.stepper, height: LedgerSize.stepper)
+                .background(palette.raised)
+                .clipShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+        .accessibilityLabel(system == "minus" ? "Decrease speed by 0.1 mph" : "Increase speed by 0.1 mph")
     }
 
     private func speedBar(_ palette: LedgerPalette) -> some View {
@@ -308,18 +321,26 @@ struct LedgerPopover: View {
     }
 
     private func presets(_ palette: LedgerPalette) -> some View {
-        let items = [("1.2", "Typing"), ("1.8", "Walking"), ("2.2", "Calls"), ("2.6", "Brisk")]
         return HStack(spacing: 4) {
-            ForEach(items, id: \.0) { item in
-                VStack(spacing: 1) {
-                    Text(item.0)
-                        .font(.system(size: 13, weight: .semibold).monospacedDigit())
-                    Text(item.1)
-                        .font(.system(size: 10.5))
-                        .foregroundStyle(palette.muted)
+            ForEach(BeltControl.defaultPresetsMph, id: \.mph) { item in
+                let selected = abs(model.targetMph - item.mph) < 0.05
+                Button {
+                    model.choosePreset(item.mph)
+                } label: {
+                    VStack(spacing: 1) {
+                        Text(String(format: "%.1f", item.mph))
+                            .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                        Text(item.name)
+                            .font(.system(size: 10.5))
+                            .foregroundStyle(palette.muted)
+                    }
+                    .foregroundStyle(palette.ink)
+                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .background(selected ? palette.surface : Color.clear)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
-                .foregroundStyle(palette.ink)
-                .frame(maxWidth: .infinity, minHeight: 40)
+                .buttonStyle(.plain)
+                .disabled(!model.isConnected)
             }
         }
         .padding(3)
@@ -391,11 +412,11 @@ struct LedgerPopover: View {
         let icon = running ? "pause.fill" : "play.fill"
         return HStack(spacing: 6) {
             NeutralGlassButton(
-                title: title,
+                title: model.commandPending && !model.stopPending ? "Sending" : title,
                 systemImage: icon,
-                enabled: false,
+                enabled: model.isConnected,
                 palette: palette,
-                action: {}
+                action: { model.primaryControl() }
             )
             .frame(maxWidth: .infinity)
             .frame(width: 96)

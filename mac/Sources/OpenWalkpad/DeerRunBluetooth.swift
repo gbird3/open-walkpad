@@ -93,6 +93,11 @@ final class DeerRunBluetooth: NSObject, @preconcurrency CBCentralManagerDelegate
         flushWrite(force: true)
     }
 
+    func send(_ packet: Data, isStop: Bool = false) {
+        mailbox.enqueue(packet, isStop: isStop)
+        flushWrite(force: true)
+    }
+
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
         let available = central.state == .poweredOn
         delegate?.bluetoothDidUpdateAvailability(available)

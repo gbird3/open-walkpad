@@ -6,3 +6,4 @@
 - Move Mac tickets to the top of the backlog. Defer CI ticket #12 until the project has more to run.
 - Attach the Mac popover directly under the menu bar item and stop showing the floating Open Walkpad label.
 - Use Greg's side-profile walking pad as the Mac menu bar and popover header icon.
+- Wire Mac Start, Pause, Resume, Stop, speed steps, and presets to the same DeerRun 0xFBA0 packets as the Python bridge. A preset or speed tap does not start a stopped belt. Stop stays first, and an unconfirmed command is shown in the popover.
