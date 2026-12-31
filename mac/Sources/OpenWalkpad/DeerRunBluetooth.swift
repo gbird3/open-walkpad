@@ -16,7 +16,7 @@ protocol DeerRunBluetoothDelegate: AnyObject {
     func bluetoothDidUpdateNearby(_ pads: [NearbyPad])
     func bluetoothDidChangePhase(_ phase: ConnectionPhase, error: String?)
     func bluetoothDidReceive(_ status: TreadmillStatus)
-    func bluetoothDidDisconnect(lastBeltState: BeltState?)
+    func bluetoothDidDisconnect(lastBeltState: BeltState?, unexpected: Bool)
 }
 
 @MainActor
@@ -84,7 +84,7 @@ final class DeerRunBluetooth: NSObject, @preconcurrency CBCentralManagerDelegate
         notifyCharacteristic = nil
         mailbox = CommandMailbox()
         delegate?.bluetoothDidChangePhase(.disconnected, error: nil)
-        delegate?.bluetoothDidDisconnect(lastBeltState: lastBeltState)
+        delegate?.bluetoothDidDisconnect(lastBeltState: lastBeltState, unexpected: false)
     }
 
     /// Stop takes priority and is written immediately. Connecting never calls this with a start packet.
@@ -148,7 +148,7 @@ final class DeerRunBluetooth: NSObject, @preconcurrency CBCentralManagerDelegate
         notifyCharacteristic = nil
         mailbox = CommandMailbox()
         self.peripheral = nil
-        delegate?.bluetoothDidDisconnect(lastBeltState: lastBeltState)
+        delegate?.bluetoothDidDisconnect(lastBeltState: lastBeltState, unexpected: true)
         delegate?.bluetoothDidChangePhase(.disconnected, error: error?.localizedDescription)
     }
 

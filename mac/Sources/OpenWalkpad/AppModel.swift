@@ -20,6 +20,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     @Published var commandError: String?
     @Published var targetMph = 1.2
     @Published var compact = false
+    @Published var savedSessions: [WalkSession] = []
+    @Published var openSession: WalkSession?
+    @Published var reconnectAttempt = 0
+    @Published var lastSavedSession: WalkSession?
     @Published var onboardingStep = 1
     @Published var onboardingDone = false
     let settings = AppSettings()
@@ -35,6 +39,9 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     private var pendingCommand: PendingBeltCommand?
     private var ackTimer: Timer?
     private var deskBreakTimer: Timer?
+    private var reconnectTimer: Timer?
+    private var reconnectCancelled = false
+    private var ledger = SessionLedger()
     private var settingsObservation: Set<AnyCancellable> = []
 
     private let bluetooth = DeerRunBluetooth()
@@ -50,6 +57,11 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         }
         savedPadName = defaults.string(forKey: "savedPadName")
         onboardingDone = defaults.bool(forKey: "onboardingDone") || savedPadID != nil
+        let archive = SessionStore.load()
+        ledger = SessionLedger(saved: archive.saved)
+        ledger.open = archive.open
+        savedSessions = ledger.saved
+        openSession = ledger.open
         targetMph = settings.startingSpeedMph
         if savedPadID != nil {
             pairingVisible = false
@@ -207,12 +219,63 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     }
 
     func reconnect() {
+        reconnectCancelled = false
+        reconnectAttempt = 0
+        beginReconnectAttempt()
+    }
+
+    func cancelReconnect() {
+        reconnectCancelled = true
+        reconnectTimer?.invalidate()
+        reconnectTimer = nil
+        reconnectAttempt = 0
+        phase = savedPadID == nil ? .idle : .disconnected
+    }
+
+    private func beginReconnectAttempt() {
         guard let savedPadID else {
             startPairing()
             return
         }
+        guard ReconnectPolicy.shouldAttempt(
+            autoReconnect: settings.autoReconnect || reconnectAttempt == 0,
+            hasSavedPad: true,
+            cancelled: reconnectCancelled,
+            attemptsMade: reconnectAttempt
+        ) else {
+            phase = .disconnected
+            return
+        }
+        reconnectAttempt += 1
         lastError = nil
+        phase = reconnectAttempt > 1 || self.phase == .reconnecting ? .reconnecting : .connecting
+        if reconnectAttempt > 1 { phase = .reconnecting }
         bluetooth.connect(id: savedPadID)
+    }
+
+    private func scheduleReconnect() {
+        guard ReconnectPolicy.shouldAttempt(
+            autoReconnect: settings.autoReconnect,
+            hasSavedPad: savedPadID != nil,
+            cancelled: reconnectCancelled,
+            attemptsMade: reconnectAttempt
+        ) else {
+            phase = .disconnected
+            return
+        }
+        phase = .reconnecting
+        reconnectTimer?.invalidate()
+        reconnectTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                self?.beginReconnectAttempt()
+            }
+        }
+    }
+
+    private func persistSessions() {
+        savedSessions = ledger.saved
+        openSession = ledger.open
+        SessionStore.save(SessionArchive(saved: ledger.saved, open: ledger.open))
     }
 
     var speedLimits: (min: Double, max: Double) {
@@ -323,12 +386,24 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     }
 
     func bluetoothDidChangePhase(_ phase: ConnectionPhase, error: String?) {
-        self.phase = phase
+        if phase == .disconnected && !reconnectCancelled && reconnectAttempt > 0 && settings.autoReconnect {
+            if let error { lastError = error }
+            scheduleReconnect()
+            return
+        }
+        if phase == .connecting && reconnectAttempt > 0 {
+            self.phase = .reconnecting
+        } else {
+            self.phase = phase
+        }
         if let error {
             lastError = error
         } else if phase == .connected {
             lastError = nil
             stopPending = false
+            reconnectAttempt = 0
+            reconnectCancelled = false
+            reconnectTimer?.invalidate()
         }
         if phase == .connected || phase == .connecting {
             pairingVisible = false
@@ -346,14 +421,23 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             }
         }
         clearPendingIfAcknowledged(by: status)
+        if let saved = ledger.observe(status: status, at: Date()) {
+            lastSavedSession = saved
+        }
+        persistSessions()
     }
 
-    func bluetoothDidDisconnect(lastBeltState: BeltState?) {
+    func bluetoothDidDisconnect(lastBeltState: BeltState?, unexpected: Bool) {
         // A disconnect never reports the belt as stopped.
         self.lastBeltState = PadSession.beltStateAfterDisconnect(previous: lastBeltState ?? self.lastBeltState)
+        ledger.noteDisconnect()
+        persistSessions()
         stopPending = false
         commandPending = false
         pendingCommand = nil
         ackTimer?.invalidate()
+        if unexpected {
+            scheduleReconnect()
+        }
     }
 }

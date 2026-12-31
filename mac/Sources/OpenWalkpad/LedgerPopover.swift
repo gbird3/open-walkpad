@@ -44,7 +44,14 @@ struct LedgerPopover: View {
                         .foregroundStyle(palette.muted)
                         .frame(maxWidth: .infinity)
                 }
+                if let saved = model.lastSavedSession, !model.compact {
+                    Text("Walk saved. \(saved.durationSec / 60) min, \(saved.steps) steps. Pause did not split it.")
+                        .font(.system(size: 11))
+                        .foregroundStyle(palette.running)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if !model.compact {
+                    historyStrip(palette)
                     footer(palette)
                 }
             }
@@ -152,7 +159,12 @@ struct LedgerPopover: View {
                     .foregroundStyle(palette.danger)
             }
             VStack(alignment: .leading, spacing: 4) {
-                if model.savedPadID != nil {
+                if model.phase == .reconnecting {
+                    Button("Cancel reconnecting") { model.cancelReconnect() }
+                        .buttonStyle(.plain)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(palette.ink)
+                } else if model.savedPadID != nil {
                     Button("Reconnect") { model.reconnect() }
                         .buttonStyle(.plain)
                         .font(.system(size: 12, weight: .semibold))
@@ -190,9 +202,9 @@ struct LedgerPopover: View {
         case .connecting, .scanning:
             return "Waiting for Bluetooth. The belt will not start on its own."
         case .reconnecting:
-            return "The belt may still be moving; use the pad's remote or power switch to stop it."
+            return "Attempt \(max(model.reconnectAttempt, 1)) of 5. Your walk is saved. The belt may still be moving; use the pad's remote or power switch to stop it."
         case .disconnected:
-            return "The belt may still be moving; use the pad's remote or power switch."
+            return "Auto-reconnect gave up after 5 attempts. Your walk is saved. The belt may still be moving; use the pad's remote or power switch."
         default:
             return "Pair a nearby pad to show live speed. Connecting never starts the belt."
         }
@@ -433,6 +445,26 @@ struct LedgerPopover: View {
                 action: { model.stop() }
             )
         }
+    }
+
+    private func historyStrip(_ palette: LedgerPalette) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("Recent walks")
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundStyle(palette.muted)
+            if model.savedSessions.isEmpty {
+                Text("Stop saves a walk on this Mac.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(palette.muted)
+            } else {
+                ForEach(model.savedSessions.prefix(3)) { session in
+                    Text("\(session.durationSec / 60):\(String(format: "%02d", session.durationSec % 60)) · \(String(format: "%.2f", session.distanceMi)) mi · \(session.steps) steps")
+                        .font(.system(size: 11).monospacedDigit())
+                        .foregroundStyle(palette.ink)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func footer(_ palette: LedgerPalette) -> some View {
