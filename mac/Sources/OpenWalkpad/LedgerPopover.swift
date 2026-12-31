@@ -10,6 +10,9 @@ struct LedgerPopover: View {
     var body: some View {
         let palette = LedgerPalette.current(colorScheme)
         VStack(alignment: .leading, spacing: LedgerSize.sectionGap) {
+            if model.showsFirstPair {
+                FirstPairView(model: model, settings: model.settings)
+            } else {
             header(palette)
             if model.pairingVisible {
                 pairingPanel(palette)
@@ -44,6 +47,7 @@ struct LedgerPopover: View {
                 if !model.compact {
                     footer(palette)
                 }
+            }
             }
         }
         .padding(LedgerSize.padding)
@@ -322,7 +326,7 @@ struct LedgerPopover: View {
 
     private func presets(_ palette: LedgerPalette) -> some View {
         return HStack(spacing: 4) {
-            ForEach(BeltControl.defaultPresetsMph, id: \.mph) { item in
+            ForEach(model.settings.presets) { item in
                 let selected = abs(model.targetMph - item.mph) < 0.05
                 Button {
                     model.choosePreset(item.mph)
@@ -376,7 +380,7 @@ struct LedgerPopover: View {
 
     private func dailyGoal(_ palette: LedgerPalette) -> some View {
         let steps = model.lastStatus?.steps ?? 0
-        let goal = 8000
+        let goal = max(model.settings.dailyGoal, 1)
         let progress = min(1, Double(steps) / Double(goal))
         return HStack(spacing: 10) {
             ZStack {
@@ -394,7 +398,7 @@ struct LedgerPopover: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(palette.ink)
                     Spacer()
-                    Text("\(model.stepsText) / 8,000 steps")
+                    Text("\(model.stepsText) / \(goal.formatted()) steps")
                         .font(.system(size: 12).monospacedDigit())
                         .foregroundStyle(palette.ink)
                 }
@@ -437,10 +441,15 @@ struct LedgerPopover: View {
                 .fill(palette.line)
                 .frame(height: 1)
             HStack {
-                Text("Shortcuts ⌃⌥/")
+                Button("Shortcuts ⌃⌥/") { model.openShortcuts() }
+                    .accessibilityLabel("Keyboard shortcuts")
                 Spacer()
-                Text("Settings ⌘,")
+                Button("Settings ⌘,") { model.openSettings() }
+                    .accessibilityLabel("Settings")
+                Button("Quit") { model.requestQuit() }
+                    .accessibilityLabel("Quit Open Walkpad")
             }
+            .buttonStyle(.plain)
             .font(.system(size: 11))
             .foregroundStyle(palette.muted)
         }

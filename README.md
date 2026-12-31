@@ -1,6 +1,6 @@
 # Open WalkPad
 
-A clean, zero-account, local-first Bluetooth remote for walking pads — supporting **DeerRun / SupeRun (`0xFBA0`)** and standard **FTMS (`0x1826`)** treadmills.
+A clean, zero-account, local-first Bluetooth remote for walking pads. The verified pad is Greg's DeerRun pad on DeerRun 0xFBA0. SupeRun and FTMS (`0x1826`) stay untested.
 
 Built as a lightweight, customizable replacement for bloated vendor apps — big thumb-friendly buttons, editable speed presets, daily goal tracking, quick auto-programs, standing-desk keyboard shortcuts, and one-tap CSV/TCX export.
 
@@ -35,8 +35,8 @@ The `static/` directory (`index.html`, `styles.css`, `app.js`, `protocol.js`) is
 
 ## Protocol Support
 
-- **Vendor `0xFBA0` protocol** (DeerRun / SupeRun / compatible walking pads): `0xFBA1` write, `0xFBA2` notify — handles both `0x66` (53-byte) and `0x67` (65-byte) telemetry frames.
-- **Standard Bluetooth FTMS (`0x1826`)** (supported in Direct Web Bluetooth mode).
+- **DeerRun 0xFBA0 protocol**: `0xFBA1` write, `0xFBA2` notify. Handles both `0x66` and `0x67` telemetry frames. Verified on Greg's DeerRun pad, which advertised as Mindtree-HID. SupeRun is untested.
+- **Standard Bluetooth FTMS (`0x1826`)**: present in Direct Web Bluetooth mode. Untested.
 - Includes `scan.py` for discovering nearby BLE devices and inspecting GATT services/notifications.
 
 ## Mac menu bar app
@@ -50,7 +50,7 @@ swift test
 open ".build/Open Walkpad.app"
 ```
 
-The build is unsigned or ad-hoc signed. Connecting never starts the belt. A disconnect does not report the belt as stopped. Only Greg's DeerRun pad (0xFBA0) is verified.
+The build is unsigned or ad-hoc signed. Connecting never starts the belt. A disconnect does not report the belt as stopped. Greg verified Mac Start, Pause, Stop, speed, and presets on Dec 30, 2026 on his DeerRun pad, which advertised as Mindtree-HID. See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). Other models stay untested.
 
 ## Design
 
@@ -58,7 +58,7 @@ Ledger is the approved design system. The Mac menu bar app is the design base. S
 
 ## Roadmap
 
-Planning notes are in [RESEARCH.md](RESEARCH.md), [ROADMAP.md](ROADMAP.md), and [BACKLOG.md](BACKLOG.md). Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS are untested.
+Planning notes are in [RESEARCH.md](RESEARCH.md), [ROADMAP.md](ROADMAP.md), and [BACKLOG.md](BACKLOG.md). Compatibility evidence is in [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). Only Greg's DeerRun pad is verified. SupeRun and FTMS are untested.
 
 ## License
 

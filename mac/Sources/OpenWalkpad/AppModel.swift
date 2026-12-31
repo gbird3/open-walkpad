@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import SwiftUI
 import DeerRunProtocol
@@ -19,21 +20,82 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     @Published var commandError: String?
     @Published var targetMph = 1.2
     @Published var compact = false
+    @Published var onboardingStep = 1
+    @Published var onboardingDone = false
+    let settings = AppSettings()
+
+    var openSettingsHandler: (() -> Void)?
+    var openShortcutsHandler: (() -> Void)?
+    var quitHandler: (() -> Void)?
+    var quitMenuHandler: (() -> Void)?
+    var reloadShortcutsHandler: (() -> Void)?
+    var openPopoverHandler: (() -> Void)?
+    var closePopoverHandler: (() -> Void)?
 
     private var pendingCommand: PendingBeltCommand?
     private var ackTimer: Timer?
+    private var deskBreakTimer: Timer?
+    private var settingsObservation: Set<AnyCancellable> = []
 
     private let bluetooth = DeerRunBluetooth()
     private let defaults = UserDefaults.standard
 
     init() {
         bluetooth.delegate = self
+        settings.objectWillChange
+            .sink { [weak self] _ in self?.objectWillChange.send() }
+            .store(in: &settingsObservation)
         if let raw = defaults.string(forKey: "savedPadID") {
             savedPadID = UUID(uuidString: raw)
         }
         savedPadName = defaults.string(forKey: "savedPadName")
+        onboardingDone = defaults.bool(forKey: "onboardingDone") || savedPadID != nil
+        targetMph = settings.startingSpeedMph
         if savedPadID != nil {
             pairingVisible = false
+        }
+        startDeskBreakTimer()
+        if settings.autoReconnect, savedPadID != nil {
+            DispatchQueue.main.async { [weak self] in
+                self?.reconnect()
+            }
+        }
+    }
+
+    var showsFirstPair: Bool {
+        !onboardingDone && savedPadID == nil
+    }
+
+    func finishOnboarding() {
+        onboardingDone = true
+        defaults.set(true, forKey: "onboardingDone")
+        pairingVisible = false
+    }
+
+    func forgetPad() {
+        bluetooth.disconnect()
+        savedPadID = nil
+        savedPadName = nil
+        defaults.removeObject(forKey: "savedPadID")
+        defaults.removeObject(forKey: "savedPadName")
+        phase = .idle
+    }
+
+    func openSettings() { openSettingsHandler?() }
+    func openShortcuts() { openShortcutsHandler?() }
+    func requestQuit() { quitHandler?() }
+    func requestQuitMenu() { quitMenuHandler?() }
+    func reloadShortcuts() { reloadShortcutsHandler?() }
+    func openPopoverFromSettings() { openPopoverHandler?() }
+    func closePopover() { closePopoverHandler?() }
+
+    private func startDeskBreakTimer() {
+        deskBreakTimer?.invalidate()
+        guard settings.deskBreakMinutes > 0 else { return }
+        deskBreakTimer = Timer.scheduledTimer(withTimeInterval: TimeInterval(settings.deskBreakMinutes * 60), repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.commandError = "Desk break. Stand up or start a short walk."
+            }
         }
     }
 
@@ -154,7 +216,9 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     }
 
     var speedLimits: (min: Double, max: Double) {
-        BeltControl.mphLimits(maxSpeedKmh: lastStatus?.maxSpeedKmh)
+        let pad = BeltControl.mphLimits(maxSpeedKmh: lastStatus?.maxSpeedKmh)
+        let userMax = min(pad.max, settings.maxSpeedMph)
+        return (pad.min, max(pad.min, userMax))
     }
 
     var canDecreaseSpeed: Bool {
@@ -190,7 +254,8 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     func nudgeSpeed(_ delta: Double) {
         guard isConnected else { return }
         let limits = speedLimits
-        let next = BeltControl.steppedMph(targetMph, delta: delta, minMph: limits.min, maxMph: limits.max)
+        let step = delta < 0 ? -settings.speedIncrementMph : settings.speedIncrementMph
+        let next = BeltControl.steppedMph(targetMph, delta: step, minMph: limits.min, maxMph: limits.max)
         applyTarget(next)
     }
 

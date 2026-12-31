@@ -1,5 +1,4 @@
 import AppKit
-import Carbon
 import SwiftUI
 
 @main
@@ -21,12 +20,13 @@ struct OpenWalkpadApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     let model = AppModel()
     private var statusItemController: StatusItemController?
-    private var stopHotKey: EventHotKeyRef?
+    private var chrome: AppChrome?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
-        statusItemController = StatusItemController(model: model)
-        registerStopHotKey()
+        let status = StatusItemController(model: model)
+        statusItemController = status
+        chrome = AppChrome(model: model, statusItemController: status)
         hideStrayWindows()
         DispatchQueue.main.async { [weak self] in
             self?.hideStrayWindows()
@@ -37,51 +37,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        .terminateNow
+    }
+
     private func hideStrayWindows() {
-        for window in NSApp.windows where !(window is NSPanel) {
+        for window in NSApp.windows where window.title.isEmpty && !(window is NSPanel) {
             window.orderOut(nil)
             window.setIsVisible(false)
         }
-    }
-
-    private func registerStopHotKey() {
-        let hotKeyID = EventHotKeyID(signature: OSType(0x4F575053), id: 1)
-        let status = RegisterEventHotKey(
-            UInt32(kVK_ANSI_S),
-            UInt32(controlKey | optionKey),
-            hotKeyID,
-            GetApplicationEventTarget(),
-            0,
-            &stopHotKey
-        )
-        guard status == noErr else { return }
-        var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
-        InstallEventHandler(
-            GetApplicationEventTarget(),
-            { _, event, userData -> OSStatus in
-                guard let userData else { return noErr }
-                let delegate = Unmanaged<AppDelegate>.fromOpaque(userData).takeUnretainedValue()
-                var hotKeyID = EventHotKeyID()
-                GetEventParameter(
-                    event,
-                    EventParamName(kEventParamDirectObject),
-                    EventParamType(typeEventHotKeyID),
-                    nil,
-                    MemoryLayout<EventHotKeyID>.size,
-                    nil,
-                    &hotKeyID
-                )
-                if hotKeyID.id == 1 {
-                    Task { @MainActor in
-                        delegate.model.stop()
-                    }
-                }
-                return noErr
-            },
-            1,
-            &spec,
-            Unmanaged.passUnretained(self).toOpaque(),
-            nil
-        )
     }
 }

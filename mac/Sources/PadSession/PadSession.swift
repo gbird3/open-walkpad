@@ -83,6 +83,23 @@ public enum PadSession {
     }
 }
 
+public enum QuitDecision: Equatable, Sendable {
+    case quitNow
+    case warnBeltMayKeepMoving
+}
+
+public enum QuitPolicy {
+    /// Quitting does not stop the belt. Warn when the last known state is still moving or paused.
+    public static func decision(beltState: BeltState?) -> QuitDecision {
+        switch beltState {
+        case .running, .starting, .paused:
+            return .warnBeltMayKeepMoving
+        case .stopped, .none:
+            return .quitNow
+        }
+    }
+}
+
 /// DeerRun control packets and speed steps. Bytes match the Python bridge and protocol.js.
 public enum BeltControl {
     public static let speedStepMph = 0.1
