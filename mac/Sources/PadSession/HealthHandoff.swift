@@ -6,6 +6,6 @@ public enum HealthHandoff {
 
     public static func shortcutInput(for session: WalkSession) -> String {
         let miles = String(format: "%.2f", session.distanceMi)
-        return "steps=\(session.steps); miles=\(miles); duration_sec=\(session.durationSec); calories=\(session.calories)"
+        return "steps=\(session.steps); miles=\(miles); duration_sec=\(session.durationSec); calories=\(session.calories); steps_source=\(session.stepSource.rawValue)"
     }
 }

@@ -34,6 +34,7 @@ final class DeerRunBluetooth: NSObject, @preconcurrency CBCentralManagerDelegate
     private var lastNotifyAt = Date.distantPast
     private var lastBeltState: BeltState?
     private var writing = false
+    private var telemetryLog: [(Date, String)] = []
 
     private let serviceUUID = CBUUID(string: "FBA0")
     private let writeUUID = CBUUID(string: "FBA1")
@@ -194,6 +195,7 @@ final class DeerRunBluetooth: NSObject, @preconcurrency CBCentralManagerDelegate
     func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard error == nil, let data = characteristic.value else { return }
         lastNotifyAt = Date()
+        recordTelemetry(data)
         if let status = DeerRunProtocol.parseNotification(data) {
             lastBeltState = status.beltState
             delegate?.bluetoothDidReceive(status)
@@ -248,6 +250,27 @@ final class DeerRunBluetooth: NSObject, @preconcurrency CBCentralManagerDelegate
         writing = true
         let packet = mailbox.nextWrite()
         peripheral.writeValue(packet, for: writeCharacteristic, type: .withResponse)
+    }
+
+    func telemetryLogText(padName: String?) -> String {
+        let cutoff = Date().addingTimeInterval(-5 * 60)
+        telemetryLog.removeAll { $0.0 < cutoff }
+        let formatter = ISO8601DateFormatter()
+        var lines = [
+            "Open Walkpad telemetry log",
+            "pad: \(padName ?? "none")",
+            "frames: \(telemetryLog.count)",
+        ]
+        for sample in telemetryLog {
+            lines.append("\(formatter.string(from: sample.0)) \(sample.1)")
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private func recordTelemetry(_ data: Data) {
+        let cutoff = Date().addingTimeInterval(-5 * 60)
+        telemetryLog.append((Date(), data.hexString))
+        telemetryLog.removeAll { $0.0 < cutoff }
     }
 
     private func bluetoothMessage(for state: CBManagerState) -> String {

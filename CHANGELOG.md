@@ -15,3 +15,4 @@
 - Add an opt-in Apple Health hand-off. A finished walk can be passed to a user-installed Shortcut. The Mac app does not write HealthKit. Setup is in docs/APPLE_HEALTH.md.
 - Polish the Mac popover against Ledger: compact steppers, Stop without the shortcut hint in compact mode, shortcut key caps, menu bar speed type, VoiceOver labels, and reduced motion.
 - Document how to build the Mac app, open the unsigned build, and what is verified.
+- Estimate Mac steps from walk distance and stride length when the pad reports 0 steps, and label those counts as estimated. Copy telemetry log keeps the last few minutes of raw notification hex.

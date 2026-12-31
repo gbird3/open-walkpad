@@ -117,6 +117,7 @@ final class AppChrome: NSObject {
         let menu = NSMenu()
         menu.addItem(withTitle: "Settings…", action: #selector(menuSettings), keyEquivalent: ",")
         menu.addItem(withTitle: "Keyboard Shortcuts", action: #selector(menuShortcuts), keyEquivalent: "")
+        menu.addItem(withTitle: "Copy telemetry log", action: #selector(menuCopyTelemetry), keyEquivalent: "")
         menu.addItem(.separator())
         menu.addItem(withTitle: "Quit Open Walkpad", action: #selector(menuQuit), keyEquivalent: "q")
         for item in menu.items { item.target = self }
@@ -128,6 +129,11 @@ final class AppChrome: NSObject {
     @objc private func menuSettings() { showSettings() }
     @objc private func menuShortcuts() { toggleOverlay() }
     @objc private func menuQuit() { requestQuit() }
+
+    @objc private func menuCopyTelemetry() {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(model.copyTelemetryLog(), forType: .string)
+    }
 
     private func installMainMenu() {
         let main = NSMenu()

@@ -18,7 +18,7 @@ struct HealthHandoffTests {
         )
         #expect(
             HealthHandoff.shortcutInput(for: session)
-                == "steps=240; miles=0.12; duration_sec=60; calories=8"
+                == "steps=240; miles=0.12; duration_sec=60; calories=8; steps_source=pad"
         )
         #expect(HealthHandoff.defaultShortcutName == "Open Walkpad Health")
     }

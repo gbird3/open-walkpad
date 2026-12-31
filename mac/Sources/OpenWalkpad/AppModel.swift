@@ -64,6 +64,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         let archive = SessionStore.load()
         ledger = SessionLedger(saved: archive.saved)
         ledger.open = archive.open
+        ledger.strideMeters = settings.strideMeters
         savedSessions = ledger.saved
         openSession = ledger.open
         targetMph = settings.startingSpeedMph
@@ -105,6 +106,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         defaults.removeObject(forKey: "savedPadID")
         defaults.removeObject(forKey: "savedPadName")
         phase = .idle
+    }
+
+    func copyTelemetryLog() -> String {
+        bluetooth.telemetryLogText(padName: savedPadName)
     }
 
     func openSettings() { openSettingsHandler?() }
@@ -221,11 +226,23 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         String(format: "%.2f mi", lastStatus?.distanceMi ?? 0)
     }
 
+    var resolvedSteps: ResolvedSteps {
+        if let openSession {
+            return ResolvedSteps(count: openSession.steps, source: openSession.stepSource)
+        }
+        let padSteps = lastStatus?.steps ?? 0
+        return ResolvedSteps(count: padSteps, source: .pad)
+    }
+
     var stepsText: String {
-        let steps = lastStatus?.steps ?? 0
+        let steps = resolvedSteps.count
         let formatter = NumberFormatter()
         formatter.numberStyle = .decimal
-        return formatter.string(from: NSNumber(value: steps)) ?? "\(steps)"
+        let number = formatter.string(from: NSNumber(value: steps)) ?? "\(steps)"
+        if resolvedSteps.source == .estimated {
+            return "~\(number) est."
+        }
+        return number
     }
 
     var mphDisplay: Bool {
@@ -463,6 +480,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             }
         }
         clearPendingIfAcknowledged(by: status)
+        ledger.strideMeters = settings.strideMeters
         if let saved = ledger.observe(status: status, at: Date()) {
             lastSavedSession = saved
             handOffIfEnabled(saved)
