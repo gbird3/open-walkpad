@@ -3,21 +3,16 @@ import PadSession
 
 enum BeltGlyph {
     static func menuBarImage(state: MenuBarIconState) -> NSImage {
-        let size = NSSize(width: 18, height: 18)
-        let image = NSImage(size: size, flipped: false) { rect in
-            NSColor.black.setStroke()
-            NSColor.black.setFill()
-            drawBelt(in: rect.insetBy(dx: 1.2, dy: 3.2), lineWidth: 1.4)
-            if state == .disconnected {
-                let slash = NSBezierPath()
-                slash.move(to: NSPoint(x: 3, y: 3.2))
-                slash.line(to: NSPoint(x: 15, y: 14.8))
-                slash.lineWidth = 1.5
-                slash.lineCapStyle = .round
-                slash.stroke()
-            }
-            return true
+        let name: String
+        switch state {
+        case .paused:
+            name = "side-profile-paused"
+        case .disconnected:
+            name = "side-profile-disconnected"
+        case .idle, .connecting, .running:
+            name = "side-profile"
         }
+        let image = loadTemplate(named: name) ?? fallbackImage(state: state)
         image.isTemplate = true
         return image
     }
@@ -28,32 +23,66 @@ enum BeltGlyph {
             let path = NSBezierPath(roundedRect: rect, xRadius: 8, yRadius: 8)
             fill.setFill()
             path.fill()
-            glyph.setStroke()
-            glyph.setFill()
-            drawBelt(in: rect.insetBy(dx: 6, dy: 8), lineWidth: 1.5)
+            if let icon = loadTemplate(named: "side-profile") {
+                let tinted = tintedImage(icon, color: glyph)
+                let iconRect = NSRect(x: 5, y: 5, width: 18, height: 18)
+                tinted.draw(in: iconRect, from: .zero, operation: .sourceOver, fraction: 1)
+            }
             return true
         }
         image.isTemplate = false
         return image
     }
 
-    private static func drawBelt(in rect: NSRect, lineWidth: CGFloat) {
-        let belt = NSBezierPath(roundedRect: rect, xRadius: rect.height / 2, yRadius: rect.height / 2)
-        belt.lineWidth = lineWidth
-        belt.stroke()
+    private static func loadTemplate(named name: String) -> NSImage? {
+        for url in candidateURLs(named: name) {
+            if let image = NSImage(contentsOf: url) {
+                image.isTemplate = true
+                return image
+            }
+        }
+        return nil
+    }
 
-        let handleWidth = rect.width * 0.28
-        let handle = NSBezierPath(
-            roundedRect: NSRect(
-                x: rect.maxX - handleWidth - 1,
-                y: rect.maxY - 0.4,
-                width: handleWidth,
-                height: 3.2
-            ),
-            xRadius: 1.2,
-            yRadius: 1.2
-        )
-        handle.lineWidth = lineWidth
-        handle.stroke()
+    private static func candidateURLs(named name: String) -> [URL] {
+        var urls: [URL] = []
+        if let bundled = Bundle.main.url(forResource: name, withExtension: "svg") {
+            urls.append(bundled)
+        }
+        let executable = URL(fileURLWithPath: CommandLine.arguments[0]).resolvingSymlinksInPath()
+        urls.append(executable.deletingLastPathComponent().appendingPathComponent("../Resources/\(name).svg"))
+        // Debug fallback when the binary is run outside the .app bundle.
+        var dir = executable.deletingLastPathComponent()
+        for _ in 0..<6 {
+            urls.append(dir.appendingPathComponent("Resources/\(name).svg"))
+            urls.append(dir.appendingPathComponent("docs/design/icons/\(name).svg"))
+            dir.deleteLastPathComponent()
+        }
+        return urls
+    }
+
+    private static func tintedImage(_ image: NSImage, color: NSColor) -> NSImage {
+        let size = image.size
+        let tinted = NSImage(size: size, flipped: false) { rect in
+            image.draw(in: rect)
+            color.set()
+            rect.fill(using: .sourceAtop)
+            return true
+        }
+        tinted.isTemplate = false
+        return tinted
+    }
+
+    private static func fallbackImage(state: MenuBarIconState) -> NSImage {
+        let width: CGFloat = state == .paused ? 26 : 18
+        let image = NSImage(size: NSSize(width: width, height: 18), flipped: false) { _ in
+            NSColor.black.setStroke()
+            let belt = NSBezierPath(roundedRect: NSRect(x: 1.25, y: 2.75, width: 15.5, height: 4.5), xRadius: 2.25, yRadius: 2.25)
+            belt.lineWidth = 1.5
+            belt.stroke()
+            return true
+        }
+        image.isTemplate = true
+        return image
     }
 }

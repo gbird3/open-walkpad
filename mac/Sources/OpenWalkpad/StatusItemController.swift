@@ -15,6 +15,8 @@ final class StatusItemController: NSObject {
     private var cancellables: Set<AnyCancellable> = []
     private var outsideClickMonitor: Any?
     private var localClickMonitor: Any?
+    private var connectingPulse: Timer?
+    private var connectingDimmed = false
 
     init(model: AppModel) {
         self.model = model
@@ -75,13 +77,10 @@ final class StatusItemController: NSObject {
         switch state {
         case .running:
             button.title = model.menuBarSpeedText ?? ""
-        case .connecting:
-            button.title = "···"
-        case .paused:
-            button.title = "||"
-        case .idle, .disconnected:
+        case .idle, .connecting, .paused, .disconnected:
             button.title = ""
         }
+        updateConnectingAppearance(button: button, state: state)
         let stateWord: String
         switch state {
         case .idle: stateWord = "idle"
@@ -91,6 +90,35 @@ final class StatusItemController: NSObject {
         case .disconnected: stateWord = "disconnected"
         }
         button.setAccessibilityLabel("Open Walkpad, \(stateWord)")
+    }
+
+    private func updateConnectingAppearance(button: NSStatusBarButton, state: MenuBarIconState) {
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        if state == .connecting {
+            if reduceMotion {
+                stopConnectingPulse()
+                button.alphaValue = 0.55
+            } else if connectingPulse == nil {
+                connectingDimmed = false
+                button.alphaValue = 1
+                connectingPulse = Timer.scheduledTimer(withTimeInterval: 0.7, repeats: true) { [weak self] _ in
+                    Task { @MainActor in
+                        guard let self, let button = self.statusItem.button else { return }
+                        self.connectingDimmed.toggle()
+                        button.alphaValue = self.connectingDimmed ? 0.45 : 1
+                    }
+                }
+            }
+        } else {
+            stopConnectingPulse()
+            button.alphaValue = 1
+        }
+    }
+
+    private func stopConnectingPulse() {
+        connectingPulse?.invalidate()
+        connectingPulse = nil
+        connectingDimmed = false
     }
 
     @objc private func togglePanel(_ sender: Any?) {
