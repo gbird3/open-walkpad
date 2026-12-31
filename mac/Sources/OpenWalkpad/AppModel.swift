@@ -25,6 +25,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     @Published var reconnectAttempt = 0
     @Published var lastSavedSession: WalkSession?
     @Published var deskBreakTick = Date()
+    @Published var healthHandoffError: String?
     @Published var onboardingStep = 1
     @Published var onboardingDone = false
     let settings = AppSettings()
@@ -308,6 +309,11 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         }
     }
 
+    private func handOffIfEnabled(_ session: WalkSession) {
+        guard settings.healthSync else { return }
+        healthHandoffError = HealthShortcut.handOff(session, shortcutName: HealthHandoff.defaultShortcutName)
+    }
+
     private func persistSessions() {
         savedSessions = ledger.saved
         openSession = ledger.open
@@ -459,6 +465,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         clearPendingIfAcknowledged(by: status)
         if let saved = ledger.observe(status: status, at: Date()) {
             lastSavedSession = saved
+            handOffIfEnabled(saved)
         }
         persistSessions()
     }
