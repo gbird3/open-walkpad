@@ -39,13 +39,49 @@ In `tokens.json`, colors are under `color.light` and `color.dark` with matching 
 | `color.stopped-soft` | `#E7E2D7` | `#35322C` | Idle chip background |
 | `color.disconnected` | `#465366` | `#AAB6C8` | Connecting, reconnecting and disconnected |
 | `color.disconnected-soft` | `#E0E3E6` | `#2A313B` | Connection warning background |
-| `color.danger` | `#C22E1C` | `#C22E1C` | Stop and errors only |
-| `color.on-danger` | `#FFFFFF` | `#FFFFFF` | Label on Stop |
+| `color.danger` | `#C22E1C` | `#C22E1C` | Red reserved for Stop and urgent errors |
+| `color.on-danger` | `#FFFFFF` | `#FFFFFF` | Not used by the translucent Stop button; only for a solid danger surface |
 | `color.danger-soft` | `#F5DDD6` | `#48241E` | Error background |
 | `color.primary` | `#211F1B` | `#F5F2EA` | Start and other primary actions |
 | `color.on-primary` | `#F7F5EF` | `#171614` | Label on primary actions |
 | `color.focus` | `#1D5CB8` | `#8DB9FF` | Keyboard focus ring |
 | `color.material` | `#F7F5EFE0` | `#262420E0` | Translucent Mac popover (88% opacity) |
+
+### Stop and matching control tokens
+
+Eight-digit hex colors end in the alpha value. Stop fill is 11% red in light mode and 15% in dark mode. The `stop` group in `tokens.json` also records these opacities, the 1 px border, and the 3 px focus ring with a 2 px offset.
+
+| Token | Light | Dark | Role |
+|---|---|---|---|
+| `color.stop-fill` | `#C22E1C1C` | `#FF5A4526` | Stop resting fill |
+| `color.stop-fill-hover` | `#C22E1C2B` | `#FF5A4538` | Stop hover fill |
+| `color.stop-fill-pressed` | `#C22E1C3D` | `#FF5A454A` | Stop pressed fill |
+| `color.stop-fill-disabled` | `#C22E1C0D` | `#FF5A450F` | Stop fill while disconnected |
+| `color.stop-border` | `#B52A19BF` | `#FF8C7ABF` | Stop 1 px hairline border |
+| `color.stop-border-pressed` | `#921F12` | `#FFB0A3` | Stop border while pressed |
+| `color.stop-highlight` | `#FFFFFFB3` | `#FFFFFF24` | Stop and matching control inner top highlight |
+| `color.stop-label` | `#86190E` | `#FFC4B9` | Stop label and icon |
+| `color.stop-hint` | `#86190E` | `#F5B3A7` | Stop shortcut hint |
+| `color.stop-disabled-label` | `#574B45` | `#B7B1A4` | Stop label while disconnected |
+| `color.stop-solid-fallback` | `#F1DFD8` | `#462C26` | Stop fill when Reduce Transparency is on |
+| `color.control-glass-fill` | `#FFFFFF8C` | `#FFFFFF14` | Matching neutral glass for Pause, Start and Resume on Mac |
+| `color.control-glass-hover` | `#FFFFFFCC` | `#FFFFFF24` | Neutral glass control hover |
+| `color.control-glass-pressed` | `#211F1B1A` | `#FFFFFF30` | Neutral glass control pressed |
+| `color.control-glass-border` | `#211F1B40` | `#FFFFFF38` | Neutral glass control hairline border |
+
+Measured contrast of the Stop label:
+
+| State | Light surface | Light lowest | Dark surface | Dark lowest |
+|---|---|---|---|---|
+| Default | 7.55:1 | 6.96:1 | 8.39:1 | 7.88:1 |
+| Hover | 6.89:1 | 6.36:1 | 7.51:1 | 7.08:1 |
+| Pressed | 6.14:1 | 5.70:1 | 6.68:1 | 6.33:1 |
+| Focus | 7.55:1 | 6.96:1 | 8.39:1 | 7.88:1 |
+| Pending | 6.89:1 | 6.36:1 | 7.51:1 | 7.08:1 |
+| Disabled | 7.15:1 | 6.56:1 | 6.76:1 | 6.35:1 |
+
+The lowest values include the solid background and the translucent popover over each color of the wallpaper in the mockups. 
+Over even a pure black or pure white wallpaper, the enabled Stop label stays at or above 4.86:1.
 
 ### Type
 
@@ -91,17 +127,21 @@ Easing is `motion.easing`, cubic-bezier(0.2, 0, 0, 1).
 
 - One control changes with the belt state: **Start** when idle, **Pause** when running, **Resume** when paused. Each has an icon and a word.
 - Stop is a separate red button. It sends Stop immediately, takes priority over other commands, and never asks for confirmation. Stop ends and saves the walk. Pause keeps the same walk open.
-- Web and Android: primary Start and Resume use `primary` with `on-primary`; Pause is a `surface` button with an ink outline; Stop is `danger` with `on-danger`, full width, and sits below Start or Pause.
+- Stop uses translucent tinted glass on every platform: `stop-fill` over the surface behind it, a 1 px `stop-border`, a subtle inner top highlight (`stop-highlight`), and a red `stop-label` for both the text and the square icon. With Reduce Transparency, use `stop-solid-fallback`.
+- Pause uses matching neutral glass: `control-glass-fill`, `control-glass-border`, the same inner highlight, and an ink label and icon. On the Mac, Start and Resume use this same neutral glass. On web and Android, Start and Resume remain solid primary buttons.
+- The Mac shortcut hint sits at the right edge of Stop, 10.5 points in regular weight, separate from the centered label. Compact mode omits the hint.
+- Web and Android: Stop is full width and sits below Start or Pause.
+- Other variants considered: outline glass, which is easier to overlook, and tinted glass with a solid red icon chip, which is busier. Tinted glass is the selected design.
 - Mac: Pause or Start takes about one third of a row and Stop the other two thirds, on the right.
 
 | State | Appearance and behavior |
 |---|---|
 | Default | Resting colors above |
-| Hover | Slight brightness change |
-| Pressed | Darker and slightly scaled, 80 ms |
+| Hover | Deeper tint: Stop uses `stop-fill-hover` (17% light, 22% dark); neutral glass uses `control-glass-hover` |
+| Pressed | Deepest tint: Stop uses `stop-fill-pressed` (24% light, 29% dark) and `stop-border-pressed`; neutral glass uses `control-glass-pressed`. Slight scale down, 80 ms |
 | Focus | 3 px `focus` ring, offset from the button |
-| Disabled | Reduced opacity and not actionable. Used when there is no connection |
-| Pending | Spinner replaces the icon. Start shows "Sending"; Stop shows "Stopping" until the pad reports that the belt stopped |
+| Disabled | Not actionable, used when there is no connection. Stop stays in place with a faint `stop-fill-disabled`, a neutral border and `stop-disabled-label`. Other controls use reduced opacity |
+| Pending | Stop uses the hover fill. Spinner replaces the icon. Start shows "Sending"; Stop shows "Stopping" until the pad reports that the belt stopped |
 
 If the pad does not confirm Stop, show the "Stop not confirmed" error and let the user send Stop again.
 
@@ -189,7 +229,7 @@ From top to bottom:
 5. **Presets.** Four equal segments in a recessed 11 point rounded container with 3 points of padding and 4 point gaps. Each segment is at least 40 high and shows the speed (13, semibold) over its name (10.5, muted). Example: 1.2 Typing, 1.8 Walking, 2.2 Calls, 2.6 Brisk. The selected segment has a raised background and a slight shadow.
 6. **Live stats.** Three equal centered columns: Time, Distance, Steps. Example: 28:14, 0.82 mi, 1,764 steps.
 7. **Daily goal.** A 38 point ring, then "Today" and "5,840 / 8,000 steps" on one line, and "73% of daily goal · desk break in 18 min" below.
-8. **Controls.** One row, 6 point gap, both buttons 48 high with 12 point corners. Left button, about 34% of the row: Start, Pause or Resume, on a neutral fill. Right button, the remainder: red **Stop** with a square icon and the trailing hint "⌃⌥S". In dark mode Stop has a faint light inner border.
+8. **Controls.** One row, 6 point gap, both buttons 48 high with 12 point corners. Left button, about 34% of the row: Start, Pause or Resume, on neutral glass. Right button, the remainder: **Stop** on translucent red glass, with a red square icon, red label and the smaller trailing hint "⌃⌥S".
 9. **Footer.** A separator, then muted 11 point items: "Shortcuts ⌃⌥/" on the left and "Settings ⌘," on the right.
 
 Starting a new walk uses the configured starting speed. Connecting or reconnecting never starts the belt.
@@ -206,7 +246,7 @@ Width 292. Keep the header, the speed stepper with a 36 point speed and 32 point
 
 ### Keyboard shortcuts
 
-Control Option / opens a centered overlay, up to 480 wide, over a dimmed background. Title "Keyboard shortcuts", subtitle "Work in any app while Open Walkpad is running". Shortcuts appear in two columns with key caps. The Stop row uses the error text color. Escape closes the overlay and does not affect the belt.
+Control Option / opens a centered overlay, up to 480 wide, over a dimmed background. Title "Keyboard shortcuts", subtitle "Work in any app while Open Walkpad is running". Shortcuts appear in two columns with key caps. The Stop row uses `stop-label`. Escape closes the overlay and does not affect the belt.
 
 These are proposed default global shortcuts; all can be changed.
 
@@ -284,7 +324,7 @@ The banner sits under the popover header on `disconnected-soft`, with a 12 point
 | Reconnecting | **Reconnecting to Desk pad.** "Attempt 2 of 5. Your walk is saved. The belt may still be moving; use the pad's remote or power switch to stop it." | Cancel reconnecting |
 | Disconnected | **Desk pad is disconnected.** "Auto-reconnect gave up after 5 attempts. Your walk is saved. The belt may still be moving; use the pad's remote or power switch." | Reconnect |
 
-In all three states, show the last reported speed labeled as such, keep the walk's stats, and disable speed controls, presets, Start and Stop in their usual positions. Under the controls add: "Stop cannot reach the pad while disconnected."
+In all three states, show the last reported speed labeled as such, keep the walk's stats, and disable speed controls, presets, Start and Stop in their usual positions. The disabled Stop keeps its shape with a fainter fill and a muted label. Under the controls add: "Stop cannot reach the pad while disconnected."
 
 Never report the belt as stopped just because the connection dropped. It is not known whether every pad stops when Bluetooth disconnects.
 
@@ -292,11 +332,17 @@ Never report the belt as stopped just because the connection dropped. It is not 
 
 ![Reconnecting](img/mac-reconnecting.png)
 
+## Stop button options
+
+A, tinted glass, is the design applied everywhere.
+
+![Stop button options](img/stop-variants.png)
+
 ## Web and Android adaptations
 
 | Aspect | Web remote | Android |
 |---|---|---|
-| Material | Opaque surfaces by default. Translucent material only for floating panels, with a solid fallback. | Opaque surfaces throughout, including notifications and widgets. |
+| Material | Opaque panels by default; Stop and Pause use the translucent control tints over those panels. Other translucent material only for floating panels, with a solid fallback. | Opaque panels, including notifications and widgets. Stop and Pause draw the same translucent control tints over those panels. |
 | Type | System sans-serif. Body 15 px. Main speed 104 px on desktop and 80 to 84 px on phone. | Roboto in scalable units. Same hierarchy and tabular figures. |
 | Controls | At least 44 px targets; main controls 56 px; Stop 64 px. Keyboard shortcuts work while the page is focused. | At least 48 dp targets; Stop 64 dp at the bottom in thumb reach. Native switches and navigation. |
 | Layout | Desktop: speed and controls in the left column, stats, daily goal and recent walks in the right. Phone: one column. | One screen for the remote, with Remote, History and Settings navigation. |
@@ -312,8 +358,8 @@ Touch controls use the 16 point `radius.touch`.
 
 ## Accessibility
 
-- On solid surfaces, primary and secondary text contrast is at least 5.9:1 in both themes. White on the red Stop button is 5.7:1. Keep text on translucent material readable over any wallpaper.
-- Reduce Transparency replaces translucent material with solid `surface`. Increase Contrast changes separators to `control-border`.
+- On solid surfaces, primary and secondary text contrast is at least 5.9:1 in both themes. The red Stop label is 7.55:1 in light mode and 8.39:1 in dark mode on the solid surface, and stays above 4.5:1 when hovered, pressed or focused on the mockup wallpapers. Keep text on translucent material readable over any wallpaper.
+- Reduce Transparency replaces translucent material with solid `surface`, and Stop with `stop-solid-fallback`. Increase Contrast changes separators to `control-border`.
 - Hit targets: Mac secondary controls are 24 to 30 points and Mac Stop is 48 points tall. Web targets are at least 44 px and Android targets at least 48 dp, with 64 px Stop on both.
 - Never convey state by color alone. Every chip has a word, the disconnected chip has a hollow dot, and the menu bar icon changes shape.
 - Every control is reachable by Tab in visual order and has a 3 px focus ring. Arrow keys change speed by 0.1.
