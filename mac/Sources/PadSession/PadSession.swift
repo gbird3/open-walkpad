@@ -83,6 +83,113 @@ public enum PadSession {
     }
 }
 
+/// DeerRun control packets and speed steps. Bytes match the Python bridge and protocol.js.
+public enum BeltControl {
+    public static let speedStepMph = 0.1
+    public static let defaultPresetsMph: [(mph: Double, name: String)] = [
+        (1.2, "Typing"),
+        (1.8, "Walking"),
+        (2.2, "Calls"),
+        (2.6, "Brisk"),
+    ]
+
+    public static func startPacket(mphDisplay: Bool) -> Data {
+        DeerRunProtocol.makeCommandPacket(
+            command: DeerRunProtocol.commandStartSetSpeed,
+            speedKmh: 0,
+            mphDisplay: mphDisplay
+        )
+    }
+
+    public static func pausePacket(mphDisplay: Bool) -> Data {
+        DeerRunProtocol.makeCommandPacket(
+            command: DeerRunProtocol.commandPause,
+            speedKmh: 0,
+            mphDisplay: mphDisplay
+        )
+    }
+
+    public static func stopPacket(mphDisplay: Bool) -> Data {
+        DeerRunProtocol.makeCommandPacket(
+            command: DeerRunProtocol.commandStop,
+            speedKmh: 0,
+            mphDisplay: mphDisplay
+        )
+    }
+
+    public static func speedPacket(mph: Double, mphDisplay: Bool) -> Data {
+        DeerRunProtocol.makeCommandPacket(
+            command: DeerRunProtocol.commandStartSetSpeed,
+            speedKmh: mph * DeerRunProtocol.kmhPerMph,
+            mphDisplay: mphDisplay
+        )
+    }
+
+    public static func mphLimits(maxSpeedKmh: Double?) -> (min: Double, max: Double) {
+        let maxKmh = maxSpeedKmh ?? DeerRunProtocol.maxSpeedKmh
+        let minMph = (DeerRunProtocol.minSpeedKmh / DeerRunProtocol.kmhPerMph * 10).rounded() / 10
+        let maxMph = (maxKmh / DeerRunProtocol.kmhPerMph * 10).rounded() / 10
+        return (minMph, max(minMph, maxMph))
+    }
+
+    /// Step by 0.1 mph and clamp. Values never wrap.
+    public static func steppedMph(_ current: Double, delta: Double, minMph: Double, maxMph: Double) -> Double {
+        let next = ((current + delta) * 10).rounded() / 10
+        return min(max(next, minMph), maxMph)
+    }
+
+    /// A preset or speed change may write only while the belt is already moving or paused.
+    /// While stopped, the target stays local so the belt does not start.
+    public static func speedChangePacket(
+        mph: Double,
+        beltState: BeltState?,
+        mphDisplay: Bool
+    ) -> Data? {
+        switch beltState {
+        case .running, .starting, .paused:
+            return speedPacket(mph: mph, mphDisplay: mphDisplay)
+        case .stopped, .none:
+            return nil
+        }
+    }
+}
+
+public enum PendingBeltCommand: Equatable, Sendable {
+    case start
+    case pause
+    case resume
+    case stop
+    case speed(mph: Double)
+
+    public func isAcknowledged(by status: TreadmillStatus) -> Bool {
+        switch self {
+        case .start, .resume:
+            return status.beltState == .running || status.beltState == .starting
+        case .pause:
+            return status.beltState == .paused
+        case .stop:
+            return status.beltState == .stopped
+        case .speed(let mph):
+            return abs(status.targetSpeedMph - mph) < 0.15 || abs(status.speedMph - mph) < 0.15
+        }
+    }
+
+    public var timeoutMessage: String {
+        switch self {
+        case .start:
+            return "Start not confirmed. The pad did not report the belt starting."
+        case .pause:
+            return "Pause not confirmed. The pad did not report the belt paused."
+        case .resume:
+            return "Resume not confirmed. The pad did not report the belt running."
+        case .stop:
+            return "Stop not confirmed. No reply from the pad. Press Stop again, or use the pad's remote."
+        case .speed(let mph):
+            return String(format: "Speed not confirmed. The pad did not confirm %.1f mph.", mph)
+        }
+    }
+}
+
 /// Outbound DeerRun writes. Stop replaces any queued command and is the next packet written.
 public struct CommandMailbox: Equatable, Sendable {
     public private(set) var pendingCommand: Data?

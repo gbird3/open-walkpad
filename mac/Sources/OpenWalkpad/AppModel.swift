@@ -15,7 +15,13 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     @Published var lastError: String?
     @Published var pairingVisible = false
     @Published var stopPending = false
+    @Published var commandPending = false
+    @Published var commandError: String?
+    @Published var targetMph = 1.2
     @Published var compact = false
+
+    private var pendingCommand: PendingBeltCommand?
+    private var ackTimer: Timer?
 
     private let bluetooth = DeerRunBluetooth()
     private let defaults = UserDefaults.standard
@@ -147,10 +153,95 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         bluetooth.connect(id: savedPadID)
     }
 
+    var speedLimits: (min: Double, max: Double) {
+        BeltControl.mphLimits(maxSpeedKmh: lastStatus?.maxSpeedKmh)
+    }
+
+    var canDecreaseSpeed: Bool {
+        isConnected && targetMph > speedLimits.min + 0.001
+    }
+
+    var canIncreaseSpeed: Bool {
+        isConnected && targetMph < speedLimits.max - 0.001
+    }
+
+    func primaryControl() {
+        guard isConnected else { return }
+        switch lastBeltState {
+        case .running, .starting:
+            send(.pause, packet: BeltControl.pausePacket(mphDisplay: mphDisplay))
+        case .paused:
+            send(.resume, packet: BeltControl.startPacket(mphDisplay: mphDisplay))
+        case .stopped, .none:
+            send(.start, packet: BeltControl.startPacket(mphDisplay: mphDisplay))
+        }
+    }
+
     func stop() {
         guard isConnected else { return }
+        commandError = nil
         stopPending = true
+        pendingCommand = .stop
+        commandPending = true
         bluetooth.sendStop(mphDisplay: mphDisplay)
+        armAckTimer()
+    }
+
+    func nudgeSpeed(_ delta: Double) {
+        guard isConnected else { return }
+        let limits = speedLimits
+        let next = BeltControl.steppedMph(targetMph, delta: delta, minMph: limits.min, maxMph: limits.max)
+        applyTarget(next)
+    }
+
+    func choosePreset(_ mph: Double) {
+        guard isConnected else { return }
+        let limits = speedLimits
+        let clamped = min(max(mph, limits.min), limits.max)
+        applyTarget(clamped)
+    }
+
+    private func applyTarget(_ mph: Double) {
+        targetMph = mph
+        guard let packet = BeltControl.speedChangePacket(
+            mph: mph,
+            beltState: lastBeltState,
+            mphDisplay: mphDisplay
+        ) else {
+            return
+        }
+        send(.speed(mph: mph), packet: packet)
+    }
+
+    private func send(_ command: PendingBeltCommand, packet: Data) {
+        commandError = nil
+        pendingCommand = command
+        commandPending = true
+        bluetooth.send(packet)
+        armAckTimer()
+    }
+
+    private func armAckTimer() {
+        ackTimer?.invalidate()
+        ackTimer = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: false) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, let pending = self.pendingCommand else { return }
+                self.commandError = pending.timeoutMessage
+                self.pendingCommand = nil
+                self.commandPending = false
+                self.stopPending = false
+            }
+        }
+    }
+
+    private func clearPendingIfAcknowledged(by status: TreadmillStatus) {
+        guard let pendingCommand, pendingCommand.isAcknowledged(by: status) else { return }
+        self.pendingCommand = nil
+        commandPending = false
+        stopPending = false
+        commandError = nil
+        ackTimer?.invalidate()
+        ackTimer = nil
     }
 
     func bluetoothDidUpdateAvailability(_ available: Bool) {
@@ -182,14 +273,22 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     func bluetoothDidReceive(_ status: TreadmillStatus) {
         lastStatus = status
         lastBeltState = status.beltState
-        if status.beltState == .stopped {
-            stopPending = false
+        if status.beltState == .running || status.beltState == .starting || status.beltState == .paused {
+            if status.targetSpeedMph > 0 {
+                targetMph = status.targetSpeedMph
+            } else if status.speedMph > 0 {
+                targetMph = status.speedMph
+            }
         }
+        clearPendingIfAcknowledged(by: status)
     }
 
     func bluetoothDidDisconnect(lastBeltState: BeltState?) {
         // A disconnect never reports the belt as stopped.
         self.lastBeltState = PadSession.beltStateAfterDisconnect(previous: lastBeltState ?? self.lastBeltState)
         stopPending = false
+        commandPending = false
+        pendingCommand = nil
+        ackTimer?.invalidate()
     }
 }
