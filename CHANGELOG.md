@@ -13,3 +13,4 @@
 - Drive the Mac daily goal from saved sessions and the Settings step goal. The desk-break reminder uses the Settings interval and posts a local notification.
 - Add an opt-in Apple Health hand-off. A finished walk can be passed to a user-installed Shortcut. The Mac app does not write HealthKit. Setup is in docs/APPLE_HEALTH.md.
 - Polish the Mac popover against Ledger: compact steppers, Stop without the shortcut hint in compact mode, shortcut key caps, menu bar speed type, VoiceOver labels, and reduced motion.
+- Document how to build the Mac app, open the unsigned build, and what is verified.
