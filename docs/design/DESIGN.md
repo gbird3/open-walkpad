@@ -4,6 +4,7 @@ Ledger, with the Mac menu bar app as the design base. The web remote and Android
 
 - Design page: [Open Walkpad design system and mockups](https://cursor.com/canvas/store-c6cdb4f9-cfd6-4f5d-9fc4-a662fa60e493/1b3eb922-2ba4-4e35-8220-99edd194119e)
 - Tokens: [tokens.json](tokens.json), W3C design tokens format.
+- Menu bar icons: [icons/](icons/), side-profile set chosen for the Mac app.
 
 All numbers, device names, presets and speeds in the examples are example data. Device names are not compatibility claims. List a pad model as supported only with recorded evidence. Dimensions are macOS points unless noted otherwise.
 
@@ -198,15 +199,15 @@ The app lives only in the menu bar and has no Dock icon. Clicking the menu bar i
 
 ### Menu bar icon
 
-Use an 18 point monochrome template image of a walking pad: a rounded belt outline with a short handle. macOS tints it for light and dark menu bars. The item is 22 points high; trailing text is 13 point medium with tabular figures, 4 points after the icon.
+Use the side-profile walking pad as an 18 point monochrome template image. macOS tints it for light and dark menu bars. Source files: [icons/side-profile.svg](icons/side-profile.svg), [icons/side-profile-paused.svg](icons/side-profile-paused.svg), and [icons/side-profile-disconnected.svg](icons/side-profile-disconnected.svg). The paused file is 26 by 18 because it includes the pause bars. The item is 22 points high; trailing text is 13 point medium with tabular figures, 4 points after the icon.
 
 | State | Appearance |
 |---|---|
-| Idle | Belt icon only |
-| Connecting or reconnecting | Belt icon followed by three dots, gently pulsing |
-| Running | Belt icon followed by live speed, for example "1.8 mph" |
-| Paused | Belt icon followed by a small pause symbol |
-| Disconnected | Belt icon crossed by a diagonal slash |
+| Idle | Side-profile icon only |
+| Connecting or reconnecting | Side-profile icon, gently pulsing. With Reduce Motion, the icon stays at reduced opacity |
+| Running | Side-profile icon followed by live speed, for example "1.8 mph" |
+| Paused | Side-profile icon with pause bars |
+| Disconnected | Side-profile icon crossed by a diagonal slash, including when no pad is saved |
 
 When the popover is open, the item has the standard highlighted background. VoiceOver reads "Open Walkpad" followed by the state.
 

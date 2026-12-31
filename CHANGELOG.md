@@ -5,3 +5,4 @@
 - Add the first Mac menu bar slice under `mac/`: a pure Swift DeerRun 0xFBA0 protocol package with unit tests, a Ledger MenuBarExtra popover, and CoreBluetooth pairing plus telemetry. Connecting never starts the belt. Stop is queued ahead of other writes. A disconnect does not report the belt as stopped. Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS 0x1826 stay untested.
 - Move Mac tickets to the top of the backlog. Defer CI ticket #12 until the project has more to run.
 - Attach the Mac popover directly under the menu bar item and stop showing the floating Open Walkpad label.
+- Use Greg's side-profile walking pad as the Mac menu bar and popover header icon.
