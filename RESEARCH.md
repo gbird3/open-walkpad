@@ -137,7 +137,7 @@ Desk-break timers: I found no direct user request beyond the walk reminder above
 
 ### Compatibility evidence (do not mark anything supported without a test)
 
-- Open Walkpad: only Greg's DeerRun pad (0xFBA0) is verified with the current code. Exact model is not recorded in this repo. SupeRun is untested. FTMS is untested.
+- Open Walkpad: Greg verified Mac Start, Pause, Stop, speed, and presets on Dec 30, 2026 on his DeerRun pad (0xFBA0), which advertised as Mindtree-HID. See [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md). SupeRun is untested. FTMS is untested. Other DeerRun models are untested.
 - PitPat-T01: confirmed by DeskTrek (DeerRun Urban Pro Plus), PitPat Bar, cesalazar/hass-pitpat, davenusbaum/walkingpad. Those results belong to those projects, not to Open Walkpad.
 - PitPat HY-BA06B1: tested by Stride on Android. Not tested with Open Walkpad.
 - DeerRun Q2, Z10, Z20, SupeRun BA09: listed by Stride as "should work, not all tested". Unverified for Open Walkpad.

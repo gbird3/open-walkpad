@@ -2,7 +2,7 @@
 
 Native menu bar app. Talks DeerRun 0xFBA0 directly over Bluetooth. The Bridge stays the web and phone path.
 
-Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS 0x1826 are untested. A nearby device in the pairing list is not a support claim.
+Greg verified Mac Start, Pause, Stop, speed, and presets on Dec 30, 2026 on his DeerRun pad, which advertised as Mindtree-HID. See [docs/COMPATIBILITY.md](../docs/COMPATIBILITY.md). SupeRun and FTMS 0x1826 are untested. A nearby device in the pairing list is not a support claim.
 
 ## Build and test
 
@@ -13,6 +13,4 @@ swift test
 open ".build/Open Walkpad.app"
 ```
 
-The build is unsigned or ad-hoc signed. Connecting never starts the belt. A disconnect does not report the belt as stopped.
-
-Hardware proof waits for a recorded test on Greg's DeerRun pad.
+The build is unsigned or ad-hoc signed. Connecting never starts the belt. A disconnect does not report the belt as stopped. Quit while the belt is moving warns that the belt keeps moving.

@@ -62,7 +62,7 @@ final class StatusItemController: NSObject {
         button.imagePosition = .imageLeading
         button.target = self
         button.action = #selector(togglePanel(_:))
-        button.sendAction(on: [.leftMouseUp])
+        button.sendAction(on: [.leftMouseUp, .rightMouseUp])
         // Leave the tooltip unset. A status-item tooltip becomes the floating
         // "Open Walkpad" label and can sit in the gap above the popover.
         button.toolTip = nil
@@ -121,7 +121,24 @@ final class StatusItemController: NSObject {
         connectingDimmed = false
     }
 
+    var statusButton: NSStatusBarButton? { statusItem.button }
+
+    func openFromChrome() { openPanel() }
+
+    func closeFromChrome() { closePanel() }
+
+    func toggleFromChrome() {
+        if panel.isVisible { closePanel() } else { openPanel() }
+    }
+
     @objc private func togglePanel(_ sender: Any?) {
+        let event = NSApp.currentEvent
+        let rightClick = event?.type == .rightMouseUp
+        let optionClick = event?.modifierFlags.contains(.option) == true
+        if rightClick || optionClick {
+            model.requestQuitMenu()
+            return
+        }
         if panel.isVisible {
             closePanel()
         } else {

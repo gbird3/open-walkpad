@@ -2,7 +2,7 @@
 
 Ordered index. Phase 0 spec: [#2](https://github.com/gbird3/open-walkpad/issues/2). Mac menu bar spec: [#18](https://github.com/gbird3/open-walkpad/issues/18). Each ticket is sized for one PR, small, reversible, and must keep Greg's DeerRun 0xFBA0 path working. AFK means an agent can do it without the pad. HITL means Greg must act: physical pad testing, money, accounts, signing keys, public posting, or license changes.
 
-Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS 0x1826 are untested.
+Greg verified Mac controls on Dec 30, 2026 on his DeerRun pad, which advertised as Mindtree-HID. SupeRun and FTMS 0x1826 are untested.
 
 Native GitHub blocked-by edges could not be written from this environment. Each blocked ticket carries a `Blocked by:` line instead.
 
@@ -24,7 +24,7 @@ Mac tickets:
 3. [#22 Pair, connect, and show live DeerRun telemetry in the Mac popover](https://github.com/gbird3/open-walkpad/issues/22). AFK. Blocked by #19 and #21. Hardware proof waits for #26.
 4. [#23 Add Mac Start, Pause, Resume, Stop, speed, and presets](https://github.com/gbird3/open-walkpad/issues/23). AFK. Blocked by #22. Hardware confirmation stays on #26.
 5. [#25 Save Mac sessions and show reconnect banners without starting the belt](https://github.com/gbird3/open-walkpad/issues/25). AFK. Blocked by #22.
-6. [#24 Add Mac compact mode, shortcuts, Settings, and first-pair flow](https://github.com/gbird3/open-walkpad/issues/24). AFK. Blocked by #23.
+6. [#24 Add Mac compact mode, shortcuts, Settings, and first-pair flow](https://github.com/gbird3/open-walkpad/issues/24). AFK. Implemented on this branch.
 7. [#20 Restyle the existing web UI to Ledger tokens](https://github.com/gbird3/open-walkpad/issues/20). AFK. Unblocked.
 8. [#26 HITL: test the Mac menu bar app on Greg's DeerRun pad](https://github.com/gbird3/open-walkpad/issues/26). HITL. Blocked by #23, #24, and #25.
 9. [#27 HITL: Apple Developer signing and notarization for the Mac app](https://github.com/gbird3/open-walkpad/issues/27). HITL. Blocked by #26.
