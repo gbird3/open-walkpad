@@ -30,6 +30,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         chrome = AppChrome(model: model, statusItemController: status)
         installMover = InstallMover(model: model)
         hideStrayWindows()
+        if CommandLine.arguments.contains("--menubar-preview") {
+            UserDefaults.standard.set(true, forKey: "installPromptDontAskAgain")
+            model.applyMenuBarPreview()
+        }
         DispatchQueue.main.async { [weak self] in
             self?.installMover?.considerPrompt()
         }

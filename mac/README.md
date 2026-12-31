@@ -22,6 +22,8 @@ The build is unsigned or ad-hoc signed. If macOS blocks the app, Control-click i
 
 Quit from the popover, the status-item menu, or Command-Q. If the belt may still be moving, the app offers Stop and Quit.
 
+Settings has an app-wide Units choice, Imperial or Metric, taken from the Mac locale on first launch. Imperial height uses feet and inches. Metric height uses centimeters. The derived stride sits next to height and stays editable. While the belt runs, Menu bar can show Speed, Time, Distance, Steps, Rotate, or Icon only. Rotate cycles the checked stats every 2 to 10 seconds.
+
 Apple Health stays off until you turn it on. Setup is in [docs/APPLE_HEALTH.md](../docs/APPLE_HEALTH.md). The app does not write HealthKit.
 
 ## What is verified
