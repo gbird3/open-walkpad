@@ -205,8 +205,8 @@ Use the side-profile walking pad as an 18 point monochrome template image. macOS
 |---|---|
 | Idle | Side-profile icon only |
 | Connecting or reconnecting | Side-profile icon, gently pulsing. With Reduce Motion, the icon stays at reduced opacity |
-| Running | Side-profile icon followed by live speed, for example "1.8 mph" |
-| Paused | Side-profile icon with pause bars |
+| Running | Side-profile icon followed by the chosen readout: speed, time, distance, steps, a rotating stat, or the icon only |
+| Paused | Side-profile icon with pause bars, plus the last chosen stat |
 | Disconnected | Side-profile icon crossed by a diagonal slash, including when no pad is saved |
 
 When the popover is open, the item has the standard highlighted background. VoiceOver reads "Open Walkpad" followed by the state.
@@ -269,7 +269,7 @@ These are proposed default global shortcuts; all can be changed.
 
 ### Settings window
 
-A separate window, about 620 wide, with standard macOS window buttons. A translucent sidebar on the left holds General, Speed and Shortcuts. The content panel on the right has an 11 point inset and 14 points of padding. Settings are grouped lists: each row has a title and optional description on the left and a native switch, field or popup menu on the right. Rows are at least 40 high.
+A separate window, about 640 wide, with standard macOS window buttons. A translucent sidebar on the left holds General, Menu bar, Speed, Shortcuts, and Advanced. The content panel on the right has an 11 point inset and 14 points of padding. Settings are grouped lists: each row has a title and optional description on the left and a native switch, field or popup menu on the right. Rows are at least 40 high.
 
 **General**
 
@@ -280,15 +280,20 @@ A separate window, about 620 wide, with standard macOS window buttons. A translu
 - Preferences
   - Launch at login: switch.
   - Apple Health sync: switch, off until the user enables it. Description: "Hands completed walks to Apple Health through Shortcuts." macOS apps cannot write directly to HealthKit. Walks remain saved on the Mac either way.
-  - Menu bar: popup, for example "Icon and speed".
+  - Units: Imperial or Metric. First launch follows the Mac locale.
+  - Height: feet and inches, or centimeters. Derived stride stays editable.
   - Daily goal: step count, for example 8,000 steps.
   - Desk-break reminder: popup, for example "Every 60 min".
+
+**Menu bar**
+
+- Menu bar text: Speed, Time, Distance, Steps, Rotate, or Icon only. Idle stays icon only. Pause keeps the last stat.
+- Rotate every: 2 to 10 seconds, default 4. Checkboxes choose Speed, Time, Distance, and Steps.
 
 **Speed**
 
 - Speed limits
-  - Units: popup, for example miles per hour.
-  - Starting speed: the speed of every new walk, for example 1.2 mph.
+  - Starting speed: the speed of every new walk, for example 1.2 mph or 1.9 km/h.
   - Maximum speed: must be at or below the pad's reported maximum, for example 3.0 mph.
   - Speed increment: for example 0.1 mph.
 - Presets: one row per preset with its name, its shortcut (⌃⌥1 to ⌃⌥4) and an editable speed.

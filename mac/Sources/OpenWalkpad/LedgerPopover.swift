@@ -268,7 +268,7 @@ struct LedgerPopover: View {
         VStack(spacing: 4) {
             HStack {
                 stepperButton("minus", enabled: model.canDecreaseSpeed, palette: palette, size: model.compact ? LedgerSize.compactStepper : LedgerSize.stepper) {
-                    model.nudgeSpeed(-BeltControl.speedStepMph)
+                    model.nudgeSpeed(-1)
                 }
                 Spacer()
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -276,13 +276,13 @@ struct LedgerPopover: View {
                         .font(.system(size: model.compact ? 36 : 56, weight: .medium).monospacedDigit())
                         .foregroundStyle(model.isConnected ? palette.ink : palette.muted)
                         .tracking(-2.5)
-                    Text("mph")
+                    Text(model.speedUnitText)
                         .font(.system(size: 13, weight: .medium))
                         .foregroundStyle(palette.muted)
                 }
                 Spacer()
                 stepperButton("plus", enabled: model.canIncreaseSpeed, palette: palette, size: model.compact ? LedgerSize.compactStepper : LedgerSize.stepper) {
-                    model.nudgeSpeed(BeltControl.speedStepMph)
+                    model.nudgeSpeed(1)
                 }
             }
             Text(speedCaption)
@@ -295,13 +295,14 @@ struct LedgerPopover: View {
         if !model.isConnected { return "Last reported speed" }
         switch model.lastBeltState {
         case .running, .starting:
-            let target = model.lastStatus?.targetSpeedMph ?? 0
-            let limit = model.lastStatus?.maxSpeedMph ?? 3.7
-            return String(format: "Target %.1f mph · limit %.1f", target, limit)
+            let target = model.displaySpeed(model.lastStatus?.targetSpeedKmh ?? 0)
+            let limit = model.displaySpeed(model.lastStatus?.maxSpeedKmh ?? 6)
+            return "Target \(target) \(model.speedUnitText) · limit \(limit)"
         case .paused:
-            return String(format: "Walk saved · resumes at %.1f mph", model.lastStatus?.targetSpeedMph ?? model.targetMph)
+            let resume = model.lastStatus?.targetSpeedKmh ?? UnitConvert.kmh(fromMph: model.targetMph)
+            return "Walk saved · resumes at \(model.displaySpeed(resume)) \(model.speedUnitText)"
         default:
-            return String(format: "Starts at %.1f mph", model.targetMph)
+            return "Starts at \(model.displaySpeed(UnitConvert.kmh(fromMph: model.targetMph))) \(model.speedUnitText)"
         }
     }
 
@@ -317,7 +318,7 @@ struct LedgerPopover: View {
         .buttonStyle(.plain)
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.45)
-        .accessibilityLabel(system == "minus" ? "Decrease speed by 0.1 mph" : "Increase speed by 0.1 mph")
+        .accessibilityLabel(system == "minus" ? "Decrease speed" : "Increase speed")
     }
 
     private func speedBar(_ palette: LedgerPalette) -> some View {
@@ -341,10 +342,10 @@ struct LedgerPopover: View {
             ForEach(model.settings.presets) { item in
                 let selected = abs(model.targetMph - item.mph) < 0.05
                 Button {
-                    model.choosePreset(item.mph)
+                    model.choosePreset(speedKmh: item.speedKmh)
                 } label: {
                     VStack(spacing: 1) {
-                        Text(String(format: "%.1f", item.mph))
+                        Text(model.displaySpeed(item.speedKmh))
                             .font(.system(size: 13, weight: .semibold).monospacedDigit())
                         Text(item.name)
                             .font(.system(size: 10.5))
@@ -357,7 +358,7 @@ struct LedgerPopover: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(!model.isConnected)
-                .accessibilityLabel("\(item.name), \(String(format: "%.1f", item.mph)) miles per hour")
+                .accessibilityLabel("\(item.name), \(model.displaySpeed(item.speedKmh)) \(model.speedUnitText)")
             }
         }
         .padding(3)
@@ -467,7 +468,7 @@ struct LedgerPopover: View {
                     .foregroundStyle(palette.muted)
             } else {
                 ForEach(model.savedSessions.prefix(3)) { session in
-                    Text("\(session.durationSec / 60):\(String(format: "%02d", session.durationSec % 60)) · \(String(format: "%.2f", session.distanceMi)) mi · \(session.stepSource == .estimated ? "~" : "")\(session.steps) steps\(session.stepSource == .estimated ? " est." : "")")
+                    Text("\(session.durationSec / 60):\(String(format: "%02d", session.durationSec % 60)) · \(model.displayDistance(km: UnitConvert.km(fromMiles: session.distanceMi))) · \(session.stepSource == .estimated ? "~" : "")\(session.steps) steps\(session.stepSource == .estimated ? " est." : "")")
                         .font(.system(size: 11).monospacedDigit())
                         .foregroundStyle(palette.ink)
                 }

@@ -34,7 +34,7 @@ final class AppChrome: NSObject {
         model.closePopover()
         if settingsWindow == nil {
             let window = NSWindow(
-                contentRect: NSRect(x: 0, y: 0, width: 620, height: 520),
+                contentRect: NSRect(x: 0, y: 0, width: 640, height: 620),
                 styleMask: [.titled, .closable, .miniaturizable],
                 backing: .buffered,
                 defer: false
@@ -226,12 +226,12 @@ final class AppChrome: NSObject {
         switch model.settings.shortcuts[index].id {
         case "stop": model.stop()
         case "primary": model.primaryControl()
-        case "faster": model.nudgeSpeed(model.settings.speedIncrementMph)
-        case "slower": model.nudgeSpeed(-model.settings.speedIncrementMph)
-        case "preset1": model.choosePreset(model.settings.presets[0].mph)
-        case "preset2": model.choosePreset(model.settings.presets[1].mph)
-        case "preset3": model.choosePreset(model.settings.presets[2].mph)
-        case "preset4": model.choosePreset(model.settings.presets[3].mph)
+        case "faster": model.nudgeSpeed(1)
+        case "slower": model.nudgeSpeed(-1)
+        case "preset1": model.choosePreset(speedKmh: model.settings.presets[0].speedKmh)
+        case "preset2": model.choosePreset(speedKmh: model.settings.presets[1].speedKmh)
+        case "preset3": model.choosePreset(speedKmh: model.settings.presets[2].speedKmh)
+        case "preset4": model.choosePreset(speedKmh: model.settings.presets[3].speedKmh)
         case "popover": statusItemController?.toggleFromChrome()
         case "overlay": toggleOverlay()
         default: break

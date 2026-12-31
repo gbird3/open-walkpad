@@ -26,6 +26,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     @Published var lastSavedSession: WalkSession?
     @Published var deskBreakTick = Date()
     @Published var healthHandoffError: String?
+    private var menuBarPreview = false
     @Published var onboardingStep = 1
     @Published var onboardingDone = false
     let settings = AppSettings()
@@ -68,7 +69,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         ledger.strideMeters = settings.strideMeters
         savedSessions = ledger.saved
         openSession = ledger.open
-        targetMph = settings.startingSpeedMph
+        targetMph = UnitConvert.mph(fromKmh: settings.startingSpeedKmh)
         if savedPadID != nil {
             pairingVisible = false
         }
@@ -209,22 +210,37 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     }
 
     var speedMphText: String {
-        guard let lastStatus else { return "0.0" }
-        return String(format: "%.1f", lastStatus.speedMph)
+        UnitConvert.formatSpeed(kmh: lastStatus?.speedKmh ?? 0, units: settings.units, includeUnit: false)
     }
 
-    var menuBarSpeedText: String? {
-        guard menuBarState == .running, let lastStatus else { return nil }
-        return String(format: "%.1f mph", lastStatus.speedMph)
+    var speedUnitText: String { settings.units.speedUnit }
+
+    var menuBarSample: MenuBarSample? {
+        guard let lastStatus else { return nil }
+        return MenuBarSample(
+            speedKmh: lastStatus.speedKmh,
+            durationSec: lastStatus.durationSec,
+            distanceKm: lastStatus.distanceKm,
+            steps: resolvedSteps.count,
+            stepsEstimated: resolvedSteps.source == .estimated,
+            units: settings.units
+        )
     }
 
     var durationText: String {
-        let seconds = lastStatus?.durationSec ?? 0
-        return String(format: "%d:%02d", seconds / 60, seconds % 60)
+        MenuBarDisplay.formatTime(lastStatus?.durationSec ?? 0)
     }
 
     var distanceText: String {
-        String(format: "%.2f mi", lastStatus?.distanceMi ?? 0)
+        UnitConvert.formatDistance(km: lastStatus?.distanceKm ?? 0, units: settings.units)
+    }
+
+    func displaySpeed(_ kmh: Double) -> String {
+        UnitConvert.formatSpeed(kmh: kmh, units: settings.units, includeUnit: false)
+    }
+
+    func displayDistance(km: Double) -> String {
+        UnitConvert.formatDistance(km: km, units: settings.units)
     }
 
     var resolvedSteps: ResolvedSteps {
@@ -340,7 +356,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
 
     var speedLimits: (min: Double, max: Double) {
         let pad = BeltControl.mphLimits(maxSpeedKmh: lastStatus?.maxSpeedKmh)
-        let userMax = min(pad.max, settings.maxSpeedMph)
+        let userMax = min(pad.max, UnitConvert.mph(fromKmh: settings.maxSpeedKmh))
         return (pad.min, max(pad.min, userMax))
     }
 
@@ -350,6 +366,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
 
     var canIncreaseSpeed: Bool {
         isConnected && targetMph < speedLimits.max - 0.001
+    }
+
+    var speedStepMph: Double {
+        max(0.1, UnitConvert.displaySpeed(kmh: settings.speedIncrementKmh, units: .imperial))
     }
 
     func primaryControl() {
@@ -377,9 +397,12 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     func nudgeSpeed(_ delta: Double) {
         guard isConnected else { return }
         let limits = speedLimits
-        let step = delta < 0 ? -settings.speedIncrementMph : settings.speedIncrementMph
-        let next = BeltControl.steppedMph(targetMph, delta: step, minMph: limits.min, maxMph: limits.max)
-        applyTarget(next)
+        let display = UnitConvert.displaySpeed(kmh: UnitConvert.kmh(fromMph: targetMph), units: settings.units)
+        let step = max(0.1, UnitConvert.displaySpeed(kmh: settings.speedIncrementKmh, units: settings.units))
+        let nextDisplay = display + (delta < 0 ? -step : step)
+        let nextMph = UnitConvert.mph(fromKmh: UnitConvert.kmh(fromDisplaySpeed: nextDisplay, units: settings.units))
+        let stepped = BeltControl.steppedMph(nextMph, delta: 0, minMph: limits.min, maxMph: limits.max)
+        applyTarget(stepped)
     }
 
     func choosePreset(_ mph: Double) {
@@ -387,6 +410,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         let limits = speedLimits
         let clamped = min(max(mph, limits.min), limits.max)
         applyTarget(clamped)
+    }
+
+    func choosePreset(speedKmh: Double) {
+        choosePreset(UnitConvert.mph(fromKmh: speedKmh))
     }
 
     private func applyTarget(_ mph: Double) {
@@ -433,6 +460,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     }
 
     func bluetoothDidUpdateAvailability(_ available: Bool) {
+        if menuBarPreview {
+            applyMenuBarPreview()
+            return
+        }
         bluetoothAvailable = available
         if !available {
             phase = .disconnected
@@ -446,6 +477,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     }
 
     func bluetoothDidChangePhase(_ phase: ConnectionPhase, error: String?) {
+        if menuBarPreview {
+            applyMenuBarPreview()
+            return
+        }
         if phase == .disconnected && !reconnectCancelled && reconnectAttempt > 0 && settings.autoReconnect {
             if let error { lastError = error }
             scheduleReconnect()
@@ -488,6 +523,36 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             handOffIfEnabled(saved)
         }
         persistSessions()
+    }
+
+    /// Sample running walk for menu bar screenshots when Bluetooth is unavailable.
+    func applyMenuBarPreview() {
+        menuBarPreview = true
+        phase = .connected
+        bluetoothAvailable = true
+        savedPadName = savedPadName ?? "Walking pad"
+        lastBeltState = .running
+        let sample = TreadmillStatus(
+            beltState: .running,
+            speedKmh: UnitConvert.kmh(fromMph: 1.8),
+            targetSpeedKmh: UnitConvert.kmh(fromMph: 1.8),
+            distanceKm: UnitConvert.km(fromMiles: 0.82),
+            steps: 0,
+            calories: 40,
+            durationSec: 28 * 60 + 14,
+            unitMode: .mph,
+            maxSpeedKmh: 6,
+            serial: "PREVIEW",
+            rawHex: "",
+            timestamp: Date().timeIntervalSince1970
+        )
+        targetMph = 1.8
+        var start = sample
+        // First frame sets the walk baseline, so a second frame can estimate steps.
+        start.distanceKm = 0
+        start.durationSec = 0
+        bluetoothDidReceive(start)
+        bluetoothDidReceive(sample)
     }
 
     func bluetoothDidDisconnect(lastBeltState: BeltState?, unexpected: Bool) {

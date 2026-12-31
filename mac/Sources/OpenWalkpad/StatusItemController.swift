@@ -17,6 +17,12 @@ final class StatusItemController: NSObject {
     private var localClickMonitor: Any?
     private var connectingPulse: Timer?
     private var connectingDimmed = false
+    private var rotationTimer: Timer?
+    private var rotationStartedAt = Date()
+    private var lastShownStat: MenuBarStat?
+    private var lastTitle = ""
+    private var fading = false
+    private var wasRunning = false
 
     init(model: AppModel) {
         self.model = model
@@ -40,6 +46,11 @@ final class StatusItemController: NSObject {
                 }
             }
             .store(in: &cancellables)
+        rotationTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.refreshButton()
+            }
+        }
     }
 
     private func configurePanel() {
@@ -75,12 +86,33 @@ final class StatusItemController: NSObject {
         let state = model.menuBarState
         button.image = BeltGlyph.menuBarImage(state: state)
         button.image?.isTemplate = true
-        switch state {
-        case .running:
-            button.title = model.menuBarSpeedText ?? ""
-        case .idle, .connecting, .paused, .disconnected:
-            button.title = ""
+        if state == .running, !wasRunning {
+            rotationStartedAt = Date()
         }
+        wasRunning = state == .running
+        if state != .running && state != .paused {
+            lastShownStat = nil
+        }
+        let elapsed = Date().timeIntervalSince(rotationStartedAt)
+        let pausedStat = state == .paused ? lastShownStat : nil
+        let title = MenuBarDisplay.title(
+            readout: model.settings.menuBarReadout,
+            belt: state,
+            sample: model.menuBarSample,
+            rotation: model.settings.menuBarRotation,
+            elapsed: elapsed,
+            pausedStat: pausedStat
+        ) ?? ""
+        if state == .running {
+            lastShownStat = MenuBarDisplay.activeStat(
+                readout: model.settings.menuBarReadout,
+                rotation: model.settings.menuBarRotation,
+                elapsed: elapsed,
+                pausedStat: nil
+            )
+        }
+        applyTitle(title, on: button)
+        applyFixedWidth(button: button, titleVisible: !title.isEmpty)
         updateConnectingAppearance(button: button, state: state)
         let stateWord: String
         switch state {
@@ -90,7 +122,52 @@ final class StatusItemController: NSObject {
         case .paused: stateWord = "paused"
         case .disconnected: stateWord = "disconnected"
         }
-        button.setAccessibilityLabel("Open Walkpad, \(stateWord)")
+        if title.isEmpty {
+            button.setAccessibilityLabel("Open Walkpad, \(stateWord)")
+        } else {
+            button.setAccessibilityLabel("Open Walkpad, \(stateWord), \(title)")
+        }
+    }
+
+    private func applyTitle(_ title: String, on button: NSStatusBarButton) {
+        let reduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        let rotated = !lastTitle.isEmpty && !title.isEmpty && lastTitle != title && model.settings.menuBarReadout == .rotate
+        lastTitle = title
+        guard rotated, !reduceMotion, !fading else {
+            if !fading { button.title = title }
+            return
+        }
+        fading = true
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.16
+            button.animator().alphaValue = 0.2
+        } completionHandler: {
+            button.title = title
+            NSAnimationContext.runAnimationGroup { context in
+                context.duration = 0.16
+                button.animator().alphaValue = 1
+            } completionHandler: {
+                Task { @MainActor in
+                    self.fading = false
+                }
+            }
+        }
+    }
+
+    private func applyFixedWidth(button: NSStatusBarButton, titleVisible: Bool) {
+        guard titleVisible,
+              let reserved = MenuBarDisplay.reservedText(
+                readout: model.settings.menuBarReadout,
+                rotation: model.settings.menuBarRotation,
+                units: model.settings.units
+              ),
+              let font = button.font else {
+            statusItem.length = NSStatusItem.variableLength
+            return
+        }
+        let textWidth = (reserved as NSString).size(withAttributes: [.font: font]).width
+        let iconWidth = button.image?.size.width ?? 18
+        statusItem.length = ceil(iconWidth + 6 + textWidth + 10)
     }
 
     private func updateConnectingAppearance(button: NSStatusBarButton, state: MenuBarIconState) {

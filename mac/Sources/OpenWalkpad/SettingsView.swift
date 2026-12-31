@@ -1,4 +1,5 @@
 import AppKit
+import PadSession
 import SwiftUI
 
 struct SettingsView: View {
@@ -9,7 +10,7 @@ struct SettingsView: View {
     var body: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                ForEach(["General", "Speed", "Shortcuts", "Advanced"], id: \.self) { item in
+                ForEach(["General", "Menu bar", "Speed", "Shortcuts", "Advanced"], id: \.self) { item in
                     Button(item) { pane = item }
                         .buttonStyle(.plain)
                         .padding(.horizontal, 10)
@@ -26,6 +27,7 @@ struct SettingsView: View {
             ScrollView {
                 Group {
                     switch pane {
+                    case "Menu bar": menuBarPane
                     case "Speed": speedPane
                     case "Shortcuts": shortcutsPane
                     case "Advanced": advancedPane
@@ -35,7 +37,7 @@ struct SettingsView: View {
                 .padding(14)
             }
         }
-        .frame(width: 620, height: 520)
+        .frame(width: 640, height: 620)
         .onChange(of: settings.dailyGoal) { _, _ in settings.save() }
     }
 
@@ -70,17 +72,16 @@ struct SettingsView: View {
                     .frame(width: 80)
                     .onSubmit { settings.save() }
             }
-            settingsRow("Stride length", detail: "Used when the pad reports 0 steps. Default is a typical walking stride.") {
-                TextField("0.76", value: $settings.strideMeters, format: .number)
-                    .frame(width: 70)
-                    .onSubmit { settings.save() }
-                Text("m").foregroundStyle(.secondary)
+            settingsRow("Units", detail: "Speed, distance, stride, and height follow this choice.") {
+                Picker("", selection: $settings.units) {
+                    Text("Imperial").tag(DisplayUnits.imperial)
+                    Text("Metric").tag(DisplayUnits.metric)
+                }
+                .labelsHidden()
+                .frame(width: 140)
+                .onChange(of: settings.units) { _, _ in settings.save() }
             }
-            settingsRow("Height", detail: "Optional. Sets stride to 0.415 × height.") {
-                TextField("m", value: $settings.heightMeters, format: .number)
-                    .frame(width: 70)
-                Button("Use height") { settings.applyHeightToStride() }
-            }
+            heightAndStrideRows
             settingsRow("Desk-break reminder", detail: nil) {
                 Picker("", selection: $settings.deskBreakMinutes) {
                     Text("Off").tag(0)
@@ -95,44 +96,182 @@ struct SettingsView: View {
         }
     }
 
+    private var heightAndStrideRows: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if settings.units == .imperial {
+                settingsRow("Height", detail: "Sets stride to 0.415 × height. Stride stays editable.") {
+                    Stepper(value: feetBinding, in: 3...7) {
+                        Text("\(feetBinding.wrappedValue) ft")
+                            .monospacedDigit()
+                            .frame(width: 36, alignment: .trailing)
+                    }
+                    Stepper(value: inchesBinding, in: 0...11) {
+                        Text("\(inchesBinding.wrappedValue) in")
+                            .monospacedDigit()
+                            .frame(width: 36, alignment: .trailing)
+                    }
+                }
+            } else {
+                settingsRow("Height", detail: "Sets stride to 0.415 × height. Stride stays editable.") {
+                    Stepper(value: centimetersBinding, in: 90...230) {
+                        Text("\(centimetersBinding.wrappedValue) cm")
+                            .monospacedDigit()
+                            .frame(width: 52, alignment: .trailing)
+                    }
+                }
+            }
+            settingsRow("Stride length", detail: "Used when the pad reports 0 steps. Edit to override the height estimate.") {
+                TextField("stride", value: strideDisplayBinding, format: .number.precision(.fractionLength(1)))
+                    .frame(width: 70)
+                    .onSubmit { settings.save() }
+                    .onChange(of: settings.strideMeters) { _, _ in settings.save() }
+                Text(settings.units.strideUnit).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var feetBinding: Binding<Int> {
+        Binding(
+            get: {
+                let meters = settings.heightMeters > 0 ? settings.heightMeters : 1.778
+                return UnitConvert.feetAndInches(fromMeters: meters).feet
+            },
+            set: { settings.setHeight(feet: $0, inches: inchesBinding.wrappedValue) }
+        )
+    }
+
+    private var inchesBinding: Binding<Int> {
+        Binding(
+            get: {
+                let meters = settings.heightMeters > 0 ? settings.heightMeters : 1.778
+                return UnitConvert.feetAndInches(fromMeters: meters).inches
+            },
+            set: { settings.setHeight(feet: feetBinding.wrappedValue, inches: $0) }
+        )
+    }
+
+    private var centimetersBinding: Binding<Int> {
+        Binding(
+            get: {
+                let meters = settings.heightMeters > 0 ? settings.heightMeters : 1.78
+                return UnitConvert.centimeters(fromMeters: meters)
+            },
+            set: { settings.setHeight(centimeters: Double($0)) }
+        )
+    }
+
+    private var strideDisplayBinding: Binding<Double> {
+        Binding(
+            get: { UnitConvert.displayStride(meters: settings.strideMeters, units: settings.units) },
+            set: { settings.strideMeters = UnitConvert.meters(fromDisplayStride: $0, units: settings.units) }
+        )
+    }
+
+    private var menuBarPane: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("While walking").font(.headline)
+            settingsRow("Menu bar text", detail: "Idle stays icon only. Pause keeps the last stat.") {
+                Picker("", selection: $settings.menuBarReadout) {
+                    Text("Speed").tag(MenuBarReadout.speed)
+                    Text("Time").tag(MenuBarReadout.time)
+                    Text("Distance").tag(MenuBarReadout.distance)
+                    Text("Steps").tag(MenuBarReadout.steps)
+                    Text("Rotate").tag(MenuBarReadout.rotate)
+                    Text("Icon only").tag(MenuBarReadout.iconOnly)
+                }
+                .labelsHidden()
+                .frame(width: 140)
+                .onChange(of: settings.menuBarReadout) { _, _ in settings.save() }
+            }
+            if settings.menuBarReadout == .rotate {
+                settingsRow("Rotate every", detail: "2 to 10 seconds.") {
+                    Stepper(value: $settings.menuBarRotateSeconds, in: 2...10) {
+                        Text("\(settings.menuBarRotateSeconds) s")
+                            .monospacedDigit()
+                    }
+                    .onChange(of: settings.menuBarRotateSeconds) { _, _ in settings.save() }
+                }
+                Toggle("Speed", isOn: $settings.menuBarRotateSpeed)
+                    .onChange(of: settings.menuBarRotateSpeed) { _, _ in settings.save() }
+                Toggle("Time", isOn: $settings.menuBarRotateTime)
+                    .onChange(of: settings.menuBarRotateTime) { _, _ in settings.save() }
+                Toggle("Distance", isOn: $settings.menuBarRotateDistance)
+                    .onChange(of: settings.menuBarRotateDistance) { _, _ in settings.save() }
+                Toggle("Steps", isOn: $settings.menuBarRotateSteps)
+                    .onChange(of: settings.menuBarRotateSteps) { _, _ in settings.save() }
+            }
+        }
+    }
+
     private var speedPane: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Speed limits").font(.headline)
-            settingsRow("Units", detail: nil) {
-                Picker("", selection: $settings.unitsMph) {
-                    Text("Miles per hour").tag(true)
-                    Text("Kilometers per hour").tag(false)
-                }
-                .labelsHidden()
-                .frame(width: 180)
-                .onChange(of: settings.unitsMph) { _, _ in settings.save() }
-            }
-            settingsRow("Starting speed", detail: "Used as the local target for a new walk. Start still sends the pad's start packet.") {
-                TextField("1.2", value: $settings.startingSpeedMph, format: .number)
-                    .frame(width: 70)
-                    .onSubmit { settings.save() }
+            settingsRow("Starting speed", detail: "Local target for a new walk.") {
+                speedField(startingSpeedBinding)
             }
             settingsRow("Maximum speed", detail: "Also limited by the pad's reported maximum.") {
-                TextField("3.0", value: $settings.maxSpeedMph, format: .number)
-                    .frame(width: 70)
-                    .onSubmit { settings.save() }
+                speedField(maxSpeedBinding)
             }
             settingsRow("Speed increment", detail: nil) {
-                TextField("0.1", value: $settings.speedIncrementMph, format: .number)
-                    .frame(width: 70)
-                    .onSubmit { settings.save() }
+                speedField(incrementBinding)
             }
             Text("Presets").font(.headline)
             ForEach($settings.presets) { $preset in
                 HStack {
                     Text("⌃⌥\(preset.id)").frame(width: 36, alignment: .leading)
                     TextField("Name", text: $preset.name)
-                    TextField("mph", value: $preset.mph, format: .number)
-                        .frame(width: 60)
+                    speedField(presetSpeedBinding($preset), width: 60)
                 }
                 .onSubmit { settings.save() }
             }
         }
+    }
+
+    private var startingSpeedBinding: Binding<Double> {
+        displaySpeedBinding(
+            get: { settings.startingSpeedKmh },
+            set: { settings.startingSpeedKmh = $0 }
+        )
+    }
+
+    private var maxSpeedBinding: Binding<Double> {
+        displaySpeedBinding(
+            get: { settings.maxSpeedKmh },
+            set: { settings.maxSpeedKmh = $0 }
+        )
+    }
+
+    private var incrementBinding: Binding<Double> {
+        displaySpeedBinding(
+            get: { settings.speedIncrementKmh },
+            set: { settings.speedIncrementKmh = $0 }
+        )
+    }
+
+    private func presetSpeedBinding(_ preset: Binding<PresetSetting>) -> Binding<Double> {
+        Binding(
+            get: { UnitConvert.displaySpeed(kmh: preset.wrappedValue.speedKmh, units: settings.units) },
+            set: { preset.wrappedValue.speedKmh = UnitConvert.kmh(fromDisplaySpeed: $0, units: settings.units) }
+        )
+    }
+
+    private func displaySpeedBinding(get: @escaping () -> Double, set: @escaping (Double) -> Void) -> Binding<Double> {
+        Binding(
+            get: { UnitConvert.displaySpeed(kmh: get(), units: settings.units) },
+            set: { set(UnitConvert.kmh(fromDisplaySpeed: $0, units: settings.units)) }
+        )
+    }
+
+    private func speedField(_ value: Binding<Double>, width: CGFloat = 70) -> some View {
+        HStack(spacing: 6) {
+            TextField(settings.units.speedUnit, value: value, format: .number.precision(.fractionLength(1)))
+                .frame(width: width)
+                .onSubmit { settings.save() }
+            Text(settings.units.speedUnit)
+                .foregroundStyle(.secondary)
+                .fixedSize()
+        }
+        .fixedSize()
     }
 
     private var shortcutsPane: some View {
@@ -188,8 +327,10 @@ struct SettingsView: View {
                     Text(detail).font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .leading)
             accessory()
+                .fixedSize()
+                .layoutPriority(1)
         }
         .frame(minHeight: 40)
     }

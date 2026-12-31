@@ -17,3 +17,4 @@
 - Document how to build the Mac app, open the unsigned build, and what is verified.
 - Estimate Mac steps from walk distance and stride length when the pad reports 0 steps, and label those counts as estimated. Copy telemetry log keeps the last few minutes of raw notification hex.
 - Add a Mac DMG with an Applications shortcut, and a first-launch prompt to move Open Walkpad into Applications. The prompt waits while the belt is moving.
+- Let the Mac menu bar show speed, time, distance, steps, a rotating readout, or the icon only. Add Imperial and Metric units, with feet and inches or centimeters for height.
