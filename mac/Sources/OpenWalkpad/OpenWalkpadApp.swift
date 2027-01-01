@@ -34,6 +34,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             UserDefaults.standard.set(true, forKey: "installPromptDontAskAgain")
             model.applyMenuBarPreview()
         }
+        if let preview = CommandLine.arguments.first(where: { $0.hasPrefix("--preview-state=") }) {
+            UserDefaults.standard.set(true, forKey: "installPromptDontAskAgain")
+            let state = String(preview.dropFirst("--preview-state=".count))
+            model.applyPopoverPreview(state: state)
+        }
+        if CommandLine.arguments.contains("--preview-appearance=dark") {
+            NSApp.appearance = NSAppearance(named: .darkAqua)
+        } else if CommandLine.arguments.contains("--preview-appearance=light") {
+            NSApp.appearance = NSAppearance(named: .aqua)
+        }
+        if CommandLine.arguments.contains("--preview-open-popover") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                self?.statusItemController?.openFromChrome()
+            }
+        }
         DispatchQueue.main.async { [weak self] in
             self?.installMover?.considerPrompt()
         }
