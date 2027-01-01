@@ -45,7 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.appearance = NSAppearance(named: .aqua)
         }
         if CommandLine.arguments.contains("--preview-open-popover") {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { [weak self] in
                 self?.statusItemController?.openFromChrome()
             }
         }

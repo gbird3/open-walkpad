@@ -112,9 +112,6 @@ struct GlassActionButton: View {
                 return palette.surface
             }
         }
-        if #available(macOS 26.0, *), enabled {
-            return Color.clear
-        }
         switch tone {
         case .stop:
             if !enabled { return palette.stopFillDisabled }
@@ -123,6 +120,9 @@ struct GlassActionButton: View {
             if !enabled { return palette.startGlassFill.opacity(0.55) }
             return hovering ? palette.startGlassFillHover : palette.startGlassFill
         case .neutral:
+            if #available(macOS 26.0, *), enabled {
+                return Color.clear
+            }
             if !enabled { return palette.controlGlassFill.opacity(0.55) }
             return hovering ? palette.controlGlassHover : palette.controlGlassFill
         }
@@ -146,9 +146,9 @@ private struct LiquidGlassModifier: ViewModifier {
     private var glass: Glass {
         switch tone {
         case .stop:
-            return .regular.tint(palette.stopFill).interactive()
+            return .regular.tint(palette.danger.opacity(0.42)).interactive()
         case .start:
-            return .regular.tint(palette.startGlassFill).interactive()
+            return .regular.tint(palette.running.opacity(0.55)).interactive()
         case .neutral:
             return .regular.interactive()
         }

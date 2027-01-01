@@ -27,6 +27,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     @Published var deskBreakTick = Date()
     @Published var healthHandoffError: String?
     private var menuBarPreview = false
+    private var popoverPreviewState: String?
     @Published var onboardingStep = 1
     @Published var onboardingDone = false
     let settings = AppSettings()
@@ -488,7 +489,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
 
     func bluetoothDidUpdateAvailability(_ available: Bool) {
         if menuBarPreview {
-            applyMenuBarPreview()
+            restorePreview()
             return
         }
         bluetoothAvailable = available
@@ -505,7 +506,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
 
     func bluetoothDidChangePhase(_ phase: ConnectionPhase, error: String?) {
         if menuBarPreview {
-            applyMenuBarPreview()
+            restorePreview()
             return
         }
         if phase == .disconnected && !reconnectCancelled && reconnectAttempt > 0 && settings.autoReconnect {
@@ -533,6 +534,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     }
 
     func bluetoothDidReceive(_ status: TreadmillStatus) {
+        if menuBarPreview && status.serial != "PREVIEW" {
+            restorePreview()
+            return
+        }
         lastStatus = status
         lastBeltState = status.beltState
         beltStateHandler?()
@@ -549,11 +554,22 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             lastSavedSession = saved
             handOffIfEnabled(saved)
         }
-        persistSessions()
+        if !menuBarPreview {
+            persistSessions()
+        }
+    }
+
+    private func restorePreview() {
+        if let popoverPreviewState {
+            applyPopoverPreview(state: popoverPreviewState)
+        } else {
+            applyMenuBarPreview()
+        }
     }
 
     /// Sample popover states for screenshots when Bluetooth is unavailable.
     func applyPopoverPreview(state: String) {
+        popoverPreviewState = state
         menuBarPreview = true
         bluetoothAvailable = true
         savedPadName = savedPadName ?? "Desk pad"
@@ -572,9 +588,11 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             lastBeltState = .stopped
             lastStatus = previewStatus(belt: .stopped, mph: 0, duration: 0, miles: 0)
             targetMph = 1.2
+            savedSessions = []
+            openSession = nil
         case "paused":
             phase = .connected
-            applyPreviewWalk(belt: .paused, mph: 1.8)
+            applyPreviewWalk(belt: .paused, mph: 0, targetMph: 1.8)
         case "running":
             phase = .connected
             applyPreviewWalk(belt: .running, mph: 1.8)
@@ -583,13 +601,21 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             lastBeltState = .stopped
             lastStatus = previewStatus(belt: .stopped, mph: 0, duration: 0, miles: 0)
             targetMph = 1.2
+            savedSessions = []
+            openSession = nil
         }
     }
 
-    private func applyPreviewWalk(belt: BeltState, mph: Double) {
+    private func applyPreviewWalk(belt: BeltState, mph: Double, targetMph: Double? = nil) {
         lastBeltState = belt
-        targetMph = mph
-        let sample = previewStatus(belt: belt, mph: mph, duration: 28 * 60 + 14, miles: 0.82)
+        self.targetMph = targetMph ?? mph
+        let sample = previewStatus(
+            belt: belt,
+            mph: mph,
+            targetMph: targetMph ?? (mph == 0 ? 1.2 : mph),
+            duration: 28 * 60 + 14,
+            miles: 0.82
+        )
         var start = sample
         start.distanceKm = 0
         start.durationSec = 0
@@ -597,13 +623,20 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         bluetoothDidReceive(start)
         bluetoothDidReceive(sample)
         lastBeltState = belt
+        self.targetMph = targetMph ?? mph
     }
 
-    private func previewStatus(belt: BeltState, mph: Double, duration: Int, miles: Double) -> TreadmillStatus {
+    private func previewStatus(
+        belt: BeltState,
+        mph: Double,
+        targetMph: Double? = nil,
+        duration: Int,
+        miles: Double
+    ) -> TreadmillStatus {
         TreadmillStatus(
             beltState: belt,
             speedKmh: UnitConvert.kmh(fromMph: mph),
-            targetSpeedKmh: UnitConvert.kmh(fromMph: mph == 0 ? 1.2 : mph),
+            targetSpeedKmh: UnitConvert.kmh(fromMph: targetMph ?? (mph == 0 ? 1.2 : mph)),
             distanceKm: UnitConvert.km(fromMiles: miles),
             steps: 0,
             calories: duration == 0 ? 0 : 40,
@@ -647,6 +680,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     }
 
     func bluetoothDidDisconnect(lastBeltState: BeltState?, unexpected: Bool) {
+        if menuBarPreview {
+            restorePreview()
+            return
+        }
         // A disconnect never reports the belt as stopped.
         self.lastBeltState = PadSession.beltStateAfterDisconnect(previous: lastBeltState ?? self.lastBeltState)
         ledger.noteDisconnect()
