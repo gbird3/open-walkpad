@@ -1,7 +1,7 @@
 """Pin the current DeerRun 0xFBA0 encoder and decoder bytes.
 
 Seams: make_command_packet and parse_notification. Expected hex lives in
-tests/fixtures/deerrun.json so a later JavaScript ticket can reuse it.
+tests/fixtures/deerrun.json, which the JavaScript protocol tests also read.
 """
 
 from __future__ import annotations

@@ -15,7 +15,7 @@ Design: [docs/design/DESIGN.md](docs/design/DESIGN.md). Spec: [#18](https://gith
 Phase 0 fixtures the Mac protocol port depends on:
 
 1. [#3 Pin DeerRun 0xFBA0 protocol bytes with Python tests](https://github.com/gbird3/open-walkpad/issues/3). AFK. Done.
-2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Unblocked.
+2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Done.
 
 Mac tickets:
 
@@ -32,8 +32,8 @@ Mac tickets:
 ## Phase 0 AFK, in order
 
 1. [#3 Pin DeerRun 0xFBA0 protocol bytes with Python tests](https://github.com/gbird3/open-walkpad/issues/3). AFK. Done.
-2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Unblocked.
-3. [#13 Queue Direct Web Bluetooth writes and give Stop priority](https://github.com/gbird3/open-walkpad/issues/13). AFK. Blocked by #9.
+2. [#9 Add JavaScript protocol tests and shared fixtures](https://github.com/gbird3/open-walkpad/issues/9). AFK. Done.
+3. [#13 Queue Direct Web Bluetooth writes and give Stop priority](https://github.com/gbird3/open-walkpad/issues/13). AFK. Unblocked.
 4. [#4 Add changelog, contributing notes, and a conservative compatibility table](https://github.com/gbird3/open-walkpad/issues/4). AFK. Unblocked.
 5. [#15 Add a tested Stop retry helper without changing pad defaults](https://github.com/gbird3/open-walkpad/issues/15). AFK. Blocked by #13.
 6. [#14 Retry Bridge reconnect after an unexpected Bluetooth drop](https://github.com/gbird3/open-walkpad/issues/14). AFK. Blocked by #12.

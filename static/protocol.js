@@ -9,7 +9,7 @@ export const FTMS_SERVICE = 0x1826;
 export const FTMS_TREADMILL_DATA = 0x2acd;
 export const FTMS_CONTROL_POINT = 0x2ad9;
 
-const HEARTBEAT = new Uint8Array([0x6a, 0x05, 0xfd, 0xf8, 0x43]);
+export const HEARTBEAT = new Uint8Array([0x6a, 0x05, 0xfd, 0xf8, 0x43]);
 const DEFAULT_USER_ID = 58965456623n;
 
 export const CMD_STOP = 0;
