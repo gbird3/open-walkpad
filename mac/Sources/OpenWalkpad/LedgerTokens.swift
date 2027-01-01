@@ -50,6 +50,12 @@ struct LedgerPalette {
     let controlGlassHover: Color
     let controlGlassPressed: Color
     let controlGlassBorder: Color
+    let startGlassFill: Color
+    let startGlassFillHover: Color
+    let startGlassFillPressed: Color
+    let startGlassBorder: Color
+    let startGlassLabel: Color
+    let startGlassSolidFallback: Color
     let groupFill: Color
 
     static let light = LedgerPalette(
@@ -88,6 +94,12 @@ struct LedgerPalette {
         controlGlassHover: LedgerColor.hex("#FFFFFFCC"),
         controlGlassPressed: LedgerColor.hex("#211F1B1A"),
         controlGlassBorder: LedgerColor.hex("#211F1B40"),
+        startGlassFill: LedgerColor.hex("#4DC57785"),
+        startGlassFillHover: LedgerColor.hex("#4DC577A3"),
+        startGlassFillPressed: LedgerColor.hex("#30B163B8"),
+        startGlassBorder: LedgerColor.hex("#18774266"),
+        startGlassLabel: LedgerColor.hex("#0B4A29"),
+        startGlassSolidFallback: LedgerColor.hex("#D5EEDB"),
         groupFill: Color.white.opacity(0.55)
     )
 
@@ -127,6 +139,12 @@ struct LedgerPalette {
         controlGlassHover: LedgerColor.hex("#FFFFFF24"),
         controlGlassPressed: LedgerColor.hex("#FFFFFF30"),
         controlGlassBorder: LedgerColor.hex("#FFFFFF38"),
+        startGlassFill: LedgerColor.hex("#2FA05E57"),
+        startGlassFillHover: LedgerColor.hex("#2FA05E70"),
+        startGlassFillPressed: LedgerColor.hex("#24854F85"),
+        startGlassBorder: LedgerColor.hex("#84E5A57A"),
+        startGlassLabel: LedgerColor.hex("#E0FFEA"),
+        startGlassSolidFallback: LedgerColor.hex("#204B31"),
         groupFill: Color.white.opacity(0.055)
     )
 
@@ -140,7 +158,8 @@ enum LedgerSize {
     static let compactWidth: CGFloat = 292
     static let popoverRadius: CGFloat = 22
     static let groupRadius: CGFloat = 12
-    static let stopHeight: CGFloat = 48
+    static let stopHeight: CGFloat = 52
+    static let splitGap: CGFloat = 8
     static let stepper: CGFloat = 38
     static let compactStepper: CGFloat = 32
     static let padding: CGFloat = 12

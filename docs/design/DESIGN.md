@@ -11,7 +11,7 @@ All numbers, device names, presets and speeds in the examples are example data. 
 ## Principles
 
 1. The remote is the whole screen. No account, ads, games or feed; those are the main complaints about PitPat, KS Fit and UREVO.
-2. Stop is always in the same place, one tap, and never behind a confirmation. Red is reserved for Stop and errors.
+2. Stop is one tap and never behind a confirmation. On the Mac it appears as soon as the belt may be moving. Red is reserved for Stop and errors.
 3. Speed is big, and every change is shown: the target while the belt ramps, the pad's own minimum and maximum, and steps of 0.1.
 4. A walk survives pauses and drops. Pause never resets or splits a session, and a lost connection says plainly that the belt may still be moving.
 5. Controls follow the user. The menu bar, global shortcuts, Android notification and home-screen widget carry the same controls, so the app never has to stay in front.
@@ -65,10 +65,16 @@ Eight-digit hex colors end in the alpha value. Stop fill is 11% red in light mod
 | `color.stop-hint` | `#86190E` | `#F5B3A7` | Stop shortcut hint |
 | `color.stop-disabled-label` | `#574B45` | `#B7B1A4` | Stop label while disconnected |
 | `color.stop-solid-fallback` | `#F1DFD8` | `#462C26` | Stop fill when Reduce Transparency is on |
-| `color.control-glass-fill` | `#FFFFFF8C` | `#FFFFFF14` | Matching neutral glass for Pause, Start and Resume on Mac |
+| `color.control-glass-fill` | `#FFFFFF8C` | `#FFFFFF14` | Matching neutral glass for Pause and Connect on Mac |
 | `color.control-glass-hover` | `#FFFFFFCC` | `#FFFFFF24` | Neutral glass control hover |
 | `color.control-glass-pressed` | `#211F1B1A` | `#FFFFFF30` | Neutral glass control pressed |
 | `color.control-glass-border` | `#211F1B40` | `#FFFFFF38` | Neutral glass control hairline border |
+| `color.start-glass-fill` | `#4DC57785` | `#2FA05E57` | Green glass fill for Start and Resume on Mac |
+| `color.start-glass-fill-hover` | `#4DC577A3` | `#2FA05E70` | Green glass hover fill for Start and Resume |
+| `color.start-glass-fill-pressed` | `#30B163B8` | `#24854F85` | Green glass pressed fill for Start and Resume |
+| `color.start-glass-border` | `#18774266` | `#84E5A57A` | Green glass hairline border for Start and Resume |
+| `color.start-glass-label` | `#0B4A29` | `#E0FFEA` | Start and Resume label and icon on green glass |
+| `color.start-glass-solid-fallback` | `#D5EEDB` | `#204B31` | Start and Resume fill when Reduce Transparency is on |
 
 Measured contrast of the Stop label:
 
@@ -104,7 +110,7 @@ Over even a pure black or pure white wallpaper, the enabled Stop label stays at 
 |---|---|
 | `space.0` to `space.9` | 0, 2, 4, 6, 8, 10, 12, 16, 20, 24 |
 | Radius | `control` 8, `group` 12, `stop` 12, `touch` 16, `window` 16, `popover` 22, `pill` 999 |
-| Mac sizes | `menu-bar` 28 high, `popover-width` 316, `compact-width` 292, `mac-control` 30, `mac-stepper` 38, `mac-stop` 48 |
+| Mac sizes | `menu-bar` 28 high, `popover-width` 316, `compact-width` 292, `mac-control` 30, `mac-stepper` 38, `mac-stop` 52 |
 | Touch sizes | `web-touch` 44, `android-touch` 48, `touch-stop` 64 |
 | Material | `material.blur` 30, `material.saturation` 1.6 |
 
@@ -126,14 +132,15 @@ Easing is `motion.easing`, cubic-bezier(0.2, 0, 0, 1).
 
 ### Start, Pause and Stop
 
-- One control changes with the belt state: **Start** when idle, **Pause** when running, **Resume** when paused. Each has an icon and a word.
-- Stop is a separate red button. It sends Stop immediately, takes priority over other commands, and never asks for confirmation. Stop ends and saves the walk. Pause keeps the same walk open.
+- Mac controls follow belt state (split button). Disconnected: one **Connect** button. Stopped or idle: one full-width **Start** on green glass. Running: **Pause** on neutral glass and **Stop**, equal width. Paused: **Resume** on green glass and **Stop**. Each has an icon and a word.
+- Stop is a separate red button. It sends Stop immediately, takes priority over other commands, and never asks for confirmation. Stop ends and saves the walk. Pause keeps the same walk open. Stop stays visible whenever the belt may be moving: running, paused, starting, unknown state, or speed above zero. If state is uncertain, show Stop.
 - Stop uses translucent tinted glass on every platform: `stop-fill` over the surface behind it, a 1 px `stop-border`, a subtle inner top highlight (`stop-highlight`), and a red `stop-label` for both the text and the square icon. With Reduce Transparency, use `stop-solid-fallback`.
-- Pause uses matching neutral glass: `control-glass-fill`, `control-glass-border`, the same inner highlight, and an ink label and icon. On the Mac, Start and Resume use this same neutral glass. On web and Android, Start and Resume remain solid primary buttons.
+- Pause and Connect use matching neutral glass: `control-glass-fill`, `control-glass-border`, the same inner highlight, and an ink label and icon. On the Mac, Start and Resume use green glass: `start-glass-fill`, `start-glass-border`, and `start-glass-label`. Red stays reserved for Stop. On web and Android, Start and Resume remain solid primary buttons.
 - The Mac shortcut hint sits at the right edge of Stop, 10.5 points in regular weight, separate from the centered label. Compact mode omits the hint.
 - Web and Android: Stop is full width and sits below Start or Pause.
 - Other variants considered: outline glass, which is easier to overlook, and tinted glass with a solid red icon chip, which is busier. Tinted glass is the selected design.
-- Mac: Pause or Start takes about one third of a row and Stop the other two thirds, on the right.
+- Mac: a single Connect or Start capsule fills the row. When Stop appears, the row splits into two equal capsules. The split uses a short spring of about 280 ms. Reduce Motion changes the controls in place.
+- Connecting or reconnecting never starts the belt. Start runs only after an explicit press. A disconnect never reports the belt as stopped.
 
 | State | Appearance and behavior |
 |---|---|
@@ -215,7 +222,7 @@ When the popover is open, the item has the standard highlighted background. Voic
 
 ### Expanded popover
 
-Width 316, padding 12, vertical gap 10 between sections, corner radius 22. Use a translucent popover material with 30 point blur and 160% saturation, a hairline highlight border and a soft shadow. Inner grouped areas use 12 point corners and a faint white fill (55% white in light, 5.5% white in dark).
+Width 316, padding 12, vertical gap 10 between sections, corner radius 22. Use Liquid Glass on macOS 26 and later, with a translucent material fallback on earlier versions: 30 point blur and 160% saturation, a hairline highlight border and a soft shadow. Reduce Transparency uses solid `surface`. Inner grouped areas use 12 point corners and a faint white fill (55% white in light, 5.5% white in dark).
 
 From top to bottom:
 
@@ -230,7 +237,7 @@ From top to bottom:
 5. **Presets.** Four equal segments in a recessed 11 point rounded container with 3 points of padding and 4 point gaps. Each segment is at least 40 high and shows the speed (13, semibold) over its name (10.5, muted). Example: 1.2 Typing, 1.8 Walking, 2.2 Calls, 2.6 Brisk. The selected segment has a raised background and a slight shadow.
 6. **Live stats.** Three equal centered columns: Time, Distance, Steps. Example: 28:14, 0.82 mi, 1,764 steps.
 7. **Daily goal.** A 38 point ring, then "Today" and "5,840 / 8,000 steps" on one line, and "73% of daily goal · desk break in 18 min" below.
-8. **Controls.** One row, 6 point gap, both buttons 48 high with 12 point corners. Left button, about 34% of the row: Start, Pause or Resume, on neutral glass. Right button, the remainder: **Stop** on translucent red glass, with a red square icon, red label and the smaller trailing hint "⌃⌥S".
+8. **Controls.** One row of 52 point capsules. Disconnected: Connect. Stopped: full-width green Start. Running: equal Pause and Stop. Paused: equal Resume and Stop. Stop uses translucent red glass, a red square icon, red label and the smaller trailing hint "⌃⌥S".
 9. **Footer.** A separator, then muted 11 point items: "Shortcuts ⌃⌥/" on the left and "Settings ⌘," on the right.
 
 Starting a new walk uses the configured starting speed. Connecting or reconnecting never starts the belt.
@@ -241,7 +248,7 @@ Starting a new walk uses the configured starting speed. Connecting or reconnecti
 
 ### Compact mode
 
-Width 292. Keep the header, the speed stepper with a 36 point speed and 32 point circular buttons, and the same Pause and Stop row with 48 point buttons. Replace the presets, stats and goal with one centered muted line: "28:14 · 0.82 mi · 1,764 steps". Hide the speed bar and footer. Stop omits its shortcut hint but stays on the right.
+Width 292. Keep the header, the speed stepper with a 36 point speed and 32 point circular buttons, and the same state-based control row with 52 point capsules. Replace the presets, stats and goal with one centered muted line: "28:14 · 0.82 mi · 1,764 steps". Hide the speed bar and footer. Stop omits its shortcut hint.
 
 ![Compact popover](img/mac-compact.png)
 
@@ -330,7 +337,7 @@ The banner sits under the popover header on `disconnected-soft`, with a 12 point
 | Reconnecting | **Reconnecting to Desk pad.** "Attempt 2 of 5. Your walk is saved. The belt may still be moving; use the pad's remote or power switch to stop it." | Cancel reconnecting |
 | Disconnected | **Desk pad is disconnected.** "Auto-reconnect gave up after 5 attempts. Your walk is saved. The belt may still be moving; use the pad's remote or power switch." | Reconnect |
 
-In all three states, show the last reported speed labeled as such, keep the walk's stats, and disable speed controls, presets, Start and Stop in their usual positions. The disabled Stop keeps its shape with a fainter fill and a muted label. Under the controls add: "Stop cannot reach the pad while disconnected."
+In all three states, show the last reported speed labeled as such, keep the walk's stats, and disable speed controls and presets. The control row shows Connect. If the last known belt may still be moving, Stop stays visible and disabled. Under the controls add: "Stop cannot reach the pad while disconnected."
 
 Never report the belt as stopped just because the connection dropped. It is not known whether every pad stops when Bluetooth disconnects.
 
@@ -366,7 +373,7 @@ Touch controls use the 16 point `radius.touch`.
 
 - On solid surfaces, primary and secondary text contrast is at least 5.9:1 in both themes. The red Stop label is 7.55:1 in light mode and 8.39:1 in dark mode on the solid surface, and stays above 4.5:1 when hovered, pressed or focused on the mockup wallpapers. Keep text on translucent material readable over any wallpaper.
 - Reduce Transparency replaces translucent material with solid `surface`, and Stop with `stop-solid-fallback`. Increase Contrast changes separators to `control-border`.
-- Hit targets: Mac secondary controls are 24 to 30 points and Mac Stop is 48 points tall. Web targets are at least 44 px and Android targets at least 48 dp, with 64 px Stop on both.
+- Hit targets: Mac secondary controls are 24 to 30 points and Mac Stop is 52 points tall. Web targets are at least 44 px and Android targets at least 48 dp, with 64 px Stop on both.
 - Never convey state by color alone. Every chip has a word, the disconnected chip has a hollow dot, and the menu bar icon changes shape.
 - Every control is reachable by Tab in visual order and has a 3 px focus ring. Arrow keys change speed by 0.1.
 - Give icon-only buttons accessible names, such as "Decrease speed by 0.1 mph" and "Show compact view".

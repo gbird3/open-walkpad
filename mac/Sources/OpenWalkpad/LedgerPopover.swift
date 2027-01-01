@@ -6,6 +6,8 @@ struct LedgerPopover: View {
     @ObservedObject var model: AppModel
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var controlGlass
 
     var body: some View {
         let palette = LedgerPalette.current(colorScheme)
@@ -59,27 +61,16 @@ struct LedgerPopover: View {
         }
         .padding(LedgerSize.padding)
         .frame(width: model.compact ? LedgerSize.compactWidth : LedgerSize.popoverWidth)
-        .background(popoverBackground(palette))
+        .background(PopoverGlassBackground(
+            palette: palette,
+            reduceTransparency: reduceTransparency,
+            colorScheme: colorScheme
+        ))
         .clipShape(RoundedRectangle(cornerRadius: LedgerSize.popoverRadius, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: LedgerSize.popoverRadius, style: .continuous)
-                .stroke(Color.white.opacity(colorScheme == .dark ? 0.12 : 0.55), lineWidth: 1)
-        )
     }
 
     private var showsBanner: Bool {
         !model.isConnected
-    }
-
-    private func popoverBackground(_ palette: LedgerPalette) -> some View {
-        Group {
-            if reduceTransparency {
-                palette.surface
-            } else {
-                palette.material
-                    .background(.ultraThinMaterial)
-            }
-        }
     }
 
     private func header(_ palette: LedgerPalette) -> some View {
@@ -312,7 +303,8 @@ struct LedgerPopover: View {
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(palette.muted)
                 .frame(width: size, height: size)
-                .background(palette.raised)
+                .background(palette.groupFill)
+                .overlay(Circle().stroke(palette.controlGlassBorder, lineWidth: 0.5))
                 .clipShape(Circle())
         }
         .buttonStyle(.plain)
@@ -362,7 +354,11 @@ struct LedgerPopover: View {
             }
         }
         .padding(3)
-        .background(palette.raised.opacity(0.85))
+        .background(palette.groupFill)
+        .overlay(
+            RoundedRectangle(cornerRadius: 11, style: .continuous)
+                .stroke(palette.controlGlassBorder.opacity(0.45), lineWidth: 0.5)
+        )
         .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
         .opacity(model.isConnected ? 1 : 0.55)
     }
@@ -431,29 +427,70 @@ struct LedgerPopover: View {
     }
 
     private func controls(_ palette: LedgerPalette) -> some View {
-        let running = model.lastBeltState == .running || model.lastBeltState == .starting
-        let paused = model.lastBeltState == .paused
-        let title = running ? "Pause" : (paused ? "Resume" : "Start")
-        let icon = running ? "pause.fill" : "play.fill"
-        return HStack(spacing: 6) {
-            NeutralGlassButton(
-                title: model.commandPending && !model.stopPending ? "Sending" : title,
-                systemImage: icon,
-                enabled: model.isConnected,
-                palette: palette,
-                action: { model.primaryControl() }
-            )
-            .frame(maxWidth: .infinity)
-            .frame(width: 96)
+        let layout = model.popoverControls
+        let row = HStack(spacing: layout.showsStop ? LedgerSize.splitGap : 0) {
+            if let primary = layout.primary {
+                GlassActionButton(
+                    title: primaryTitle(primary),
+                    systemImage: primaryIcon(primary),
+                    enabled: layout.primaryEnabled,
+                    pending: model.commandPending && !model.stopPending && primary != .connect,
+                    tone: primaryTone(primary),
+                    reduceTransparency: reduceTransparency,
+                    palette: palette,
+                    action: { model.primaryControl() }
+                )
+                .modifier(ControlGlassID(id: "primary", namespace: controlGlass))
+            }
+            if layout.showsStop {
+                StopGlassButton(
+                    enabled: layout.stopEnabled,
+                    pending: model.stopPending,
+                    reduceTransparency: reduceTransparency,
+                    palette: palette,
+                    showsHint: !model.compact,
+                    action: { model.stop() }
+                )
+                .modifier(ControlGlassID(id: "stop", namespace: controlGlass))
+                .transition(reduceMotion ? .identity : .move(edge: .trailing).combined(with: .opacity))
+            }
+        }
+        return Group {
+            if #available(macOS 26.0, *) {
+                GlassEffectContainer(spacing: layout.showsStop ? LedgerSize.splitGap : 0) {
+                    row
+                }
+            } else {
+                row
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(duration: 0.28, bounce: 0.12), value: layout)
+    }
 
-            StopGlassButton(
-                enabled: model.isConnected,
-                pending: model.stopPending,
-                reduceTransparency: reduceTransparency,
-                palette: palette,
-                showsHint: !model.compact,
-                action: { model.stop() }
-            )
+    private func primaryTitle(_ action: PopoverPrimaryAction) -> String {
+        if model.commandPending && !model.stopPending && action != .connect {
+            return "Sending"
+        }
+        switch action {
+        case .connect: return "Connect"
+        case .start: return "Start"
+        case .pause: return "Pause"
+        case .resume: return "Resume"
+        }
+    }
+
+    private func primaryIcon(_ action: PopoverPrimaryAction) -> String {
+        switch action {
+        case .connect: return "dot.radiowaves.left.and.right"
+        case .pause: return "pause.fill"
+        case .start, .resume: return "play.fill"
+        }
+    }
+
+    private func primaryTone(_ action: PopoverPrimaryAction) -> GlassControlTone {
+        switch action {
+        case .start, .resume: return .start
+        case .connect, .pause: return .neutral
         }
     }
 
@@ -494,6 +531,19 @@ struct LedgerPopover: View {
             .buttonStyle(.plain)
             .font(.system(size: 11))
             .foregroundStyle(palette.muted)
+        }
+    }
+}
+
+private struct ControlGlassID: ViewModifier {
+    let id: String
+    let namespace: Namespace.ID
+
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.glassEffectID(id, in: namespace)
+        } else {
+            content
         }
     }
 }
