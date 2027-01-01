@@ -1,6 +1,6 @@
 {
   "protocol": "DeerRun 0xFBA0",
-  "note": "Pinned from the current Python bridge encoder and decoder. Only Greg's DeerRun pad is verified.",
+  "note": "Pinned from the current Python bridge encoder and decoder, and reused by the browser JavaScript tests. FTMS 0x1826 frames pin the current browser parser only. Only Greg's DeerRun pad is verified. FTMS 0x1826 is untested on hardware.",
   "heartbeat_hex": "6a05fdf843",
   "commands": [
     {
@@ -247,6 +247,170 @@
     {
       "name": "bad_trailer",
       "hex": "6635000708070800000334000000000006e4002a0019d93000008817700000004445455252554e53455249414c313233000000ba00",
+      "decode": null
+    },
+    {
+      "name": "empty",
+      "hex": "",
+      "decode": null
+    }
+  ],
+  "ftms_treadmill_data": [
+    {
+      "name": "speed_only",
+      "flags": 0,
+      "hex": "0000f000",
+      "belt_state": "running",
+      "speed_kmh": 2.4,
+      "distance_km": 0,
+      "calories": 0,
+      "duration_sec": 0,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "more_data_no_instantaneous_speed",
+      "flags": 1,
+      "hex": "01000000",
+      "belt_state": "stopped",
+      "speed_kmh": 0,
+      "distance_km": 0,
+      "calories": 0,
+      "duration_sec": 0,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "speed_and_total_distance",
+      "flags": 4,
+      "hex": "0400b400340300",
+      "belt_state": "running",
+      "speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "calories": 0,
+      "duration_sec": 0,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "speed_average_speed_and_distance",
+      "flags": 6,
+      "hex": "0600c8000000e80300",
+      "belt_state": "running",
+      "speed_kmh": 2,
+      "distance_km": 1,
+      "calories": 0,
+      "duration_sec": 0,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "speed_and_expended_energy",
+      "flags": 128,
+      "hex": "80002c012a00000000",
+      "belt_state": "running",
+      "speed_kmh": 3,
+      "distance_km": 0,
+      "calories": 42,
+      "duration_sec": 0,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "speed_and_elapsed_time",
+      "flags": 1024,
+      "hex": "000464009e06",
+      "belt_state": "running",
+      "speed_kmh": 1,
+      "distance_km": 0,
+      "calories": 0,
+      "duration_sec": 1694,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "distance_energy_elapsed",
+      "flags": 1156,
+      "hex": "8404b4003403002a000000009e06",
+      "belt_state": "running",
+      "speed_kmh": 1.8,
+      "distance_km": 0.82,
+      "calories": 42,
+      "duration_sec": 1694,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "inclination_skipped_then_elapsed",
+      "flags": 1032,
+      "hex": "0804b400000000009e06",
+      "belt_state": "running",
+      "speed_kmh": 1.8,
+      "distance_km": 0,
+      "calories": 0,
+      "duration_sec": 1694,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "heart_rate_skipped_then_elapsed",
+      "flags": 1280,
+      "hex": "0005b400aa9e06",
+      "belt_state": "running",
+      "speed_kmh": 1.8,
+      "distance_km": 0,
+      "calories": 0,
+      "duration_sec": 1694,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "keeps_previous_when_fields_absent",
+      "flags": 0,
+      "hex": "0000f000",
+      "prev_status": {
+        "distance_km": 1.5,
+        "calories": 9,
+        "duration_sec": 12,
+        "steps": 3
+      },
+      "belt_state": "running",
+      "speed_kmh": 2.4,
+      "distance_km": 1.5,
+      "calories": 9,
+      "duration_sec": 12,
+      "steps": 3,
+      "serial": "FTMS"
+    },
+    {
+      "name": "speed_at_threshold_is_stopped",
+      "flags": 0,
+      "hex": "00000500",
+      "belt_state": "stopped",
+      "speed_kmh": 0.05,
+      "distance_km": 0,
+      "calories": 0,
+      "duration_sec": 0,
+      "steps": 0,
+      "serial": "FTMS"
+    },
+    {
+      "name": "speed_just_above_threshold_is_running",
+      "flags": 0,
+      "hex": "00000600",
+      "belt_state": "running",
+      "speed_kmh": 0.06,
+      "distance_km": 0,
+      "calories": 0,
+      "duration_sec": 0,
+      "steps": 0,
+      "serial": "FTMS"
+    }
+  ],
+  "invalid_ftms": [
+    {
+      "name": "short_frame",
+      "hex": "0000",
       "decode": null
     },
     {
