@@ -19,7 +19,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     @Published var commandPending = false
     @Published var commandError: String?
     @Published var targetMph = 1.2
-    @Published var compact = false
+    @Published var moreExpanded = false
     @Published var savedSessions: [WalkSession] = []
     @Published var openSession: WalkSession?
     @Published var reconnectAttempt = 0
@@ -63,6 +63,7 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             savedPadID = UUID(uuidString: raw)
         }
         savedPadName = defaults.string(forKey: "savedPadName")
+        moreExpanded = defaults.bool(forKey: "popoverMoreExpanded")
         onboardingDone = defaults.bool(forKey: "onboardingDone") || savedPadID != nil
         let archive = SessionStore.load()
         ledger = SessionLedger(saved: archive.saved)
@@ -122,6 +123,16 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
     func reloadShortcuts() { reloadShortcutsHandler?() }
     func openPopoverFromSettings() { openPopoverHandler?() }
     func closePopover() { closePopoverHandler?() }
+
+    func toggleMore() {
+        moreExpanded.toggle()
+        persistMoreExpanded()
+    }
+
+    private func persistMoreExpanded() {
+        guard popoverPreviewState == nil, !menuBarPreview else { return }
+        defaults.set(moreExpanded, forKey: "popoverMoreExpanded")
+    }
 
     var todaySteps: Int {
         DailyProgress.stepsToday(saved: savedSessions, open: openSession, now: Date())
@@ -554,7 +565,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             lastSavedSession = saved
             handOffIfEnabled(saved)
         }
-        if !menuBarPreview {
+        if menuBarPreview {
+            savedSessions = ledger.saved
+            openSession = ledger.open
+        } else {
             persistSessions()
         }
     }
@@ -581,6 +595,12 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         stopPending = false
         commandPending = false
         pendingCommand = nil
+        moreExpanded = CommandLine.arguments.contains("--preview-more")
+        ledger = SessionLedger()
+        ledger.strideMeters = settings.strideMeters
+        savedSessions = []
+        openSession = nil
+        lastSavedSession = nil
 
         switch state {
         case "disconnected":
@@ -601,9 +621,25 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             lastBeltState = .stopped
             lastStatus = previewStatus(belt: .stopped, mph: 0, duration: 0, miles: 0)
             targetMph = 1.2
-            savedSessions = []
+            savedSessions = previewRecentWalks()
             openSession = nil
         }
+    }
+
+    private func previewRecentWalks() -> [WalkSession] {
+        [
+            WalkSession(
+                id: "preview-recent",
+                startedAt: Date().addingTimeInterval(-3600),
+                endedAt: Date().addingTimeInterval(-1800),
+                durationSec: 30 * 60,
+                distanceMi: 0.90,
+                steps: 1880,
+                stepSource: .estimated,
+                calories: 48,
+                avgSpeedMph: 1.8
+            )
+        ]
     }
 
     private func applyPreviewWalk(belt: BeltState, mph: Double, targetMph: Double? = nil) {
@@ -624,6 +660,8 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         bluetoothDidReceive(sample)
         lastBeltState = belt
         self.targetMph = targetMph ?? mph
+        savedSessions = previewRecentWalks() + ledger.saved
+        openSession = ledger.open
     }
 
     private func previewStatus(
@@ -677,6 +715,8 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         start.durationSec = 0
         bluetoothDidReceive(start)
         bluetoothDidReceive(sample)
+        savedSessions = ledger.saved
+        openSession = ledger.open
     }
 
     func bluetoothDidDisconnect(lastBeltState: BeltState?, unexpected: Bool) {

@@ -94,8 +94,8 @@ Over even a pure black or pure white wallpaper, the enabled Stop label stays at 
 
 | Token | Size | Weight | Line height | Use |
 |---|---|---|---|---|
-| `type.speed-hero` | 56 | 500 | 58 | Main Mac speed |
-| `type.speed-compact` | 36 | 500 | 38 | Compact Mac speed |
+| `type.speed-hero` | 40 | 500 | 44 | Main Mac speed |
+| `type.speed-compact` | 40 | 500 | 44 | Mac speed in the trimmed popover |
 | `type.title` | 17 | 650 | 22 | Overlay and panel titles |
 | `type.stat` | 17 | 550 | 22 | Live stats |
 | `type.body` | 13 | 400 | 17 | Body and settings |
@@ -110,7 +110,7 @@ Over even a pure black or pure white wallpaper, the enabled Stop label stays at 
 |---|---|
 | `space.0` to `space.9` | 0, 2, 4, 6, 8, 10, 12, 16, 20, 24 |
 | Radius | `control` 8, `group` 12, `stop` 12, `touch` 16, `window` 16, `popover` 22, `pill` 999 |
-| Mac sizes | `menu-bar` 28 high, `popover-width` 316, `compact-width` 292, `mac-control` 30, `mac-stepper` 38, `mac-stop` 52 |
+| Mac sizes | `menu-bar` 28 high, `popover-width` 300, `mac-control` 30, `mac-stepper` 34, `mac-stop` 46 |
 | Touch sizes | `web-touch` 44, `android-touch` 48, `touch-stop` 64 |
 | Material | `material.blur` 30, `material.saturation` 1.6 |
 
@@ -220,37 +220,26 @@ When the popover is open, the item has the standard highlighted background. Voic
 
 ![Menu bar icon states](img/mac-menu-bar-icons.png)
 
-### Expanded popover
+### Popover
 
-Width 316, padding 12, vertical gap 10 between sections, corner radius 22. Use Liquid Glass on macOS 26 and later, with a translucent material fallback on earlier versions: 30 point blur and 160% saturation, a hairline highlight border and a soft shadow. Reduce Transparency uses solid `surface`. Inner grouped areas use 12 point corners and a faint white fill (55% white in light, 5.5% white in dark).
+Width 300, padding 12, vertical gap 8 between sections, corner radius 22. Target height is about 260 points with More collapsed. Use Liquid Glass on macOS 26 and later, with a translucent material fallback on earlier versions: 30 point blur and 160% saturation, a hairline highlight border and a soft shadow. Reduce Transparency uses solid `surface`. Inner grouped areas use 12 point corners and a faint white fill (55% white in light, 5.5% white in dark).
 
 From top to bottom:
 
-1. **Header.** A 28 by 28 rounded square in `primary` containing the belt icon, then the saved pad name (13, semibold) over the connection detail (11, muted): "Connected · Bluetooth" or "Bluetooth unavailable". On the right, the status chip and a 26 point plain button that switches between expanded and compact views.
+1. **Header.** A 22 by 22 rounded square in `primary` containing the belt icon, then the saved pad name (12, semibold) over the connection detail (11, muted): "Connected · Bluetooth" or "Bluetooth unavailable". On the right, the status chip.
 2. **Connection banner.** Only when not connected; see below.
-3. **Speed.** 38 point circular minus and plus buttons at either end. Centered between them, the reported speed at 56 points with "mph" beside it. Below, an 11 point muted line:
-   - Running: "Target 1.8 mph · limit 3.0"
-   - Paused: "Walk saved · resumes at 1.8 mph"
-   - Idle: "Starts at 1.2 mph"
-   - Not connected: "Last reported speed", with the speed in muted text
-4. **Speed bar.** A 4 point rounded track filled in `running`, proportional to the current speed divided by the user's maximum. Empty when idle, paused or disconnected.
-5. **Presets.** Four equal segments in a recessed 11 point rounded container with 3 points of padding and 4 point gaps. Each segment is at least 40 high and shows the speed (13, semibold) over its name (10.5, muted). Example: 1.2 Typing, 1.8 Walking, 2.2 Calls, 2.6 Brisk. The selected segment has a raised background and a slight shadow.
-6. **Live stats.** Three equal centered columns: Time, Distance, Steps. Example: 28:14, 0.82 mi, 1,764 steps.
-7. **Daily goal.** A 38 point ring, then "Today" and "5,840 / 8,000 steps" on one line, and "73% of daily goal · desk break in 18 min" below.
-8. **Controls.** One row of 52 point capsules. Disconnected: Connect. Stopped: full-width green Start. Running: equal Pause and Stop. Paused: equal Resume and Stop. Stop uses translucent red glass, a red square icon, red label and the smaller trailing hint "⌃⌥S".
-9. **Footer.** A separator, then muted 11 point items: "Shortcuts ⌃⌥/" on the left and "Settings ⌘," on the right.
+3. **Speed.** 34 point circular minus and plus buttons at either end. Centered between them, the reported speed at 40 points with the unit beside it. Idle shows "mph start", paused shows "mph resume", and a disconnect shows "mph last".
+4. **Presets.** Four equal segments in a recessed 13 point rounded container, 36 high. Each segment shows the speed and its name on one line. Example: 1.2 Typing, 1.8 Walking, 2.2 Calls, 2.6 Brisk. The selected segment has a raised background.
+5. **Live stats.** One centered muted line: time, distance, and steps, with an estimated marker when the count is estimated. Example: "28:14 · 0.82 mi · ~1,764 est."
+6. **Controls.** One row of 46 point capsules. Disconnected: Connect. Stopped: full-width green Start. Running: equal Pause and Stop. Paused: equal Resume and Stop. Stop uses translucent red glass, a red square icon and a red label. Stop stays visible whenever the belt may be moving.
+7. **Footer.** A separator, then muted 11 point items: More on the left, then Shortcuts, Settings and Quit.
+8. **More.** Collapsed by default. Expanded, it shows the daily goal ring, recent walks, and a saved-walk note when one exists. The expanded state is remembered.
 
-Starting a new walk uses the configured starting speed. Connecting or reconnecting never starts the belt.
+The speed bar is omitted. Starting a new walk uses the configured starting speed. Connecting or reconnecting never starts the belt. Disconnect or error messages add a line rather than hiding Stop.
 
-![Expanded popover, light](img/mac-popover-light.png)
+![Popover, light](img/mac-popover-light.png)
 
-![Expanded popover, dark](img/mac-popover-dark.png)
-
-### Compact mode
-
-Width 292. Keep the header, the speed stepper with a 36 point speed and 32 point circular buttons, and the same state-based control row with 52 point capsules. Replace the presets, stats and goal with one centered muted line: "28:14 · 0.82 mi · 1,764 steps". Hide the speed bar and footer. Stop omits its shortcut hint.
-
-![Compact popover](img/mac-compact.png)
+![Popover, dark](img/mac-popover-dark.png)
 
 ### Keyboard shortcuts
 
@@ -373,10 +362,10 @@ Touch controls use the 16 point `radius.touch`.
 
 - On solid surfaces, primary and secondary text contrast is at least 5.9:1 in both themes. The red Stop label is 7.55:1 in light mode and 8.39:1 in dark mode on the solid surface, and stays above 4.5:1 when hovered, pressed or focused on the mockup wallpapers. Keep text on translucent material readable over any wallpaper.
 - Reduce Transparency replaces translucent material with solid `surface`, and Stop with `stop-solid-fallback`. Increase Contrast changes separators to `control-border`.
-- Hit targets: Mac secondary controls are 24 to 30 points and Mac Stop is 52 points tall. Web targets are at least 44 px and Android targets at least 48 dp, with 64 px Stop on both.
+- Hit targets: Mac secondary controls are 24 to 34 points and Mac Stop is 46 points tall. Web targets are at least 44 px and Android targets at least 48 dp, with 64 px Stop on both.
 - Never convey state by color alone. Every chip has a word, the disconnected chip has a hollow dot, and the menu bar icon changes shape.
 - Every control is reachable by Tab in visual order and has a 3 px focus ring. Arrow keys change speed by 0.1.
-- Give icon-only buttons accessible names, such as "Decrease speed by 0.1 mph" and "Show compact view".
+- Give icon-only buttons accessible names, such as "Decrease speed by 0.1 mph" and "Show more".
 - Screen readers announce speed changes politely and Stop results assertively, including when a Stop is not confirmed.
 - With Reduce Motion, remove transitions, pulsing and ring animation. Numbers change in place.
 - Speed limits come from the pad, further limited by the user's maximum. Plus and minus disable at the limits.

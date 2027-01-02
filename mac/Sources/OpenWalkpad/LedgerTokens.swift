@@ -154,14 +154,14 @@ struct LedgerPalette {
 }
 
 enum LedgerSize {
-    static let popoverWidth: CGFloat = 316
-    static let compactWidth: CGFloat = 292
+    static let popoverWidth: CGFloat = 300
     static let popoverRadius: CGFloat = 22
     static let groupRadius: CGFloat = 12
-    static let stopHeight: CGFloat = 52
+    static let stopHeight: CGFloat = 46
     static let splitGap: CGFloat = 8
-    static let stepper: CGFloat = 38
-    static let compactStepper: CGFloat = 32
+    static let stepper: CGFloat = 34
     static let padding: CGFloat = 12
-    static let sectionGap: CGFloat = 10
+    static let sectionGap: CGFloat = 8
+    static let speedSize: CGFloat = 40
+    static let presetHeight: CGFloat = 36
 }
