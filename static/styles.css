@@ -346,6 +346,13 @@ html, body {
   background: var(--paused);
   border-color: var(--paused);
 }
+.state-pill.connecting {
+  background: var(--disconnected-soft);
+}
+.state-pill.connecting::before {
+  background: var(--disconnected);
+  border-color: var(--disconnected);
+}
 .state-pill.stopped,
 .state-pill.starting {
   background: var(--stopped-soft);
@@ -783,6 +790,23 @@ details.debug pre {
   .btn-pause,
   .btn-step,
   .btn-conn:not(.primary) { background: var(--surface); }
+}
+
+@media (prefers-contrast: more) {
+  .card,
+  .stat,
+  .goal-bar,
+  .program-btn,
+  .btn-preset,
+  .history-item,
+  details.debug,
+  .drawer,
+  .segmented,
+  .goal-inputs select,
+  .goal-inputs input,
+  .preset-edit-row input {
+    border-color: var(--control-border);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
