@@ -470,7 +470,7 @@ function renderHistory(sessions) {
   const list = el('historyList');
   el('exportCsvBtn').disabled = !sessions.length;
   if (!sessions.length) {
-    list.innerHTML = '<div style="color: var(--muted); font-size: 14px;">No completed workouts yet.</div>';
+    list.innerHTML = '<div class="history-empty">No completed sessions yet.</div>';
     return;
   }
   list.innerHTML = '';
@@ -545,8 +545,14 @@ function render() {
   const st = appState.status;
   const beltState = st?.belt_state || 'offline';
   const pill = el('statePill');
-  pill.textContent = connected ? beltState : 'Offline';
-  pill.className = 'state-pill ' + (connected ? beltState : '');
+  if (!connected) {
+    pill.textContent = busy ? 'Connecting' : 'Disconnected';
+    pill.className = 'state-pill' + (busy ? ' connecting' : '');
+  } else {
+    const labels = { running: 'Running', paused: 'Paused', starting: 'Starting', stopped: 'Stopped' };
+    pill.textContent = labels[beltState] || beltState;
+    pill.className = 'state-pill ' + beltState;
+  }
 
   const dispSpeed = currentSpeedDisplay();
   el('speedVal').textContent = dispSpeed.toFixed(1);
@@ -569,7 +575,7 @@ function render() {
   slider.disabled = !controlsEnabled;
   el('startPauseBtn').disabled = !controlsEnabled;
   el('stopBtn').disabled = !connected || !hasActive;
-  el('stopBtn').textContent = hasActive ? 'End & Save' : 'Stopped';
+  el('stopBtn').textContent = 'Stop';
 
   const spBtn = el('startPauseBtn');
   if (beltState === 'running') {
