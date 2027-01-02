@@ -565,7 +565,10 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
             lastSavedSession = saved
             handOffIfEnabled(saved)
         }
-        if !menuBarPreview {
+        if menuBarPreview {
+            savedSessions = ledger.saved
+            openSession = ledger.open
+        } else {
             persistSessions()
         }
     }
@@ -593,6 +596,11 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         commandPending = false
         pendingCommand = nil
         moreExpanded = CommandLine.arguments.contains("--preview-more")
+        ledger = SessionLedger()
+        ledger.strideMeters = settings.strideMeters
+        savedSessions = []
+        openSession = nil
+        lastSavedSession = nil
 
         switch state {
         case "disconnected":
@@ -652,7 +660,8 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         bluetoothDidReceive(sample)
         lastBeltState = belt
         self.targetMph = targetMph ?? mph
-        savedSessions = previewRecentWalks()
+        savedSessions = previewRecentWalks() + ledger.saved
+        openSession = ledger.open
     }
 
     private func previewStatus(
@@ -706,6 +715,8 @@ final class AppModel: ObservableObject, @MainActor DeerRunBluetoothDelegate {
         start.durationSec = 0
         bluetoothDidReceive(start)
         bluetoothDidReceive(sample)
+        savedSessions = ledger.saved
+        openSession = ledger.open
     }
 
     func bluetoothDidDisconnect(lastBeltState: BeltState?, unexpected: Bool) {
