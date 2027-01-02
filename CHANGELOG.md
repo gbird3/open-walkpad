@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Restyle the existing web remote to the current Ledger tokens, including light and dark appearance. Stop is translucent tinted glass with a red label and icon. Pause uses matching neutral glass. Start and Resume stay solid primary buttons. Stop stays one action with no confirmation. DeerRun 0xFBA0 behavior is unchanged. Only Greg's DeerRun pad (0xFBA0) is verified. SupeRun and FTMS 0x1826 stay untested.
 - Change the Mac popover controls with belt state: Connect when disconnected, a full-width green Start when stopped, equal Pause and Stop while running, and Resume and Stop while paused. Stop stays visible whenever the belt may be moving. The popover uses Liquid Glass on macOS 26 and a material fallback on earlier versions. Connecting never starts the belt. DeerRun 0xFBA0 command bytes are unchanged.
 - Add JavaScript tests for the browser DeerRun 0xFBA0 codec and the current FTMS 0x1826 Treadmill Data parser. They reuse `tests/fixtures/deerrun.json` with the Python tests. The Heartbeat bytes are now a named export so the JavaScript tests can pin them. Protocol packets are unchanged. Only Greg's DeerRun pad (0xFBA0) is verified. FTMS 0x1826 stays untested on hardware.
 - Pin the current DeerRun 0xFBA0 encoder and decoder bytes with Python tests and a shared fixture at `tests/fixtures/deerrun.json`. Protocol packets are unchanged. Only Greg's DeerRun pad (0xFBA0) is verified.

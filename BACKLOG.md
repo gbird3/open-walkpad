@@ -25,7 +25,7 @@ Mac tickets:
 4. [#23 Add Mac Start, Pause, Resume, Stop, speed, and presets](https://github.com/gbird3/open-walkpad/issues/23). AFK. Done.
 5. [#25 Save Mac sessions and show reconnect banners without starting the belt](https://github.com/gbird3/open-walkpad/issues/25). AFK. Done.
 6. [#24 Add Mac compact mode, shortcuts, Settings, and first-pair flow](https://github.com/gbird3/open-walkpad/issues/24). AFK. Done.
-7. [#20 Restyle the existing web UI to Ledger tokens](https://github.com/gbird3/open-walkpad/issues/20). AFK. Unblocked.
+7. [#20 Restyle the existing web UI to Ledger tokens](https://github.com/gbird3/open-walkpad/issues/20). AFK. Done.
 8. [#26 HITL: test the Mac menu bar app on Greg's DeerRun pad](https://github.com/gbird3/open-walkpad/issues/26). HITL. Blocked by #23, #24, and #25.
 9. [#27 HITL: Apple Developer signing and notarization for the Mac app](https://github.com/gbird3/open-walkpad/issues/27). HITL. Blocked by #26.
 

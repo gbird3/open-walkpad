@@ -4,15 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Open WalkPad</title>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Open Walkpad</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <div class="app">
     <header class="header">
       <div class="brand">
-        <h1>Open WalkPad</h1>
+        <h1>Open Walkpad</h1>
         <div class="conn-row">
           <span class="dot" id="connDot"></span>
           <span id="connText">Disconnected</span>
@@ -43,7 +44,7 @@
     </div>
 
     <section class="card hero">
-      <div id="statePill" class="state-pill">Offline</div>
+      <div id="statePill" class="state-pill">Disconnected</div>
 
       <div class="speed-display">
         <span id="speedVal" class="speed-value">0.0</span>
@@ -69,7 +70,7 @@
 
     <section class="transport">
       <button id="startPauseBtn" class="btn-big btn-start" type="button" disabled>Start</button>
-      <button id="stopBtn" class="btn-big btn-stop" type="button" disabled>Stopped</button>
+      <button id="stopBtn" class="btn-big btn-stop" type="button" disabled>Stop</button>
     </section>
 
     <div id="kbdHint" class="kbd-hint">Desk shortcuts: &uarr; / &darr; speed &middot; Space start/pause</div>
@@ -102,11 +103,11 @@
 
     <section class="card">
       <div class="card-head">
-        <h2 class="section-title">Recent Workouts</h2>
+        <h2 class="section-title">Recent sessions</h2>
         <button id="exportCsvBtn" class="btn-mini" type="button" disabled>Export CSV</button>
       </div>
       <div id="historyList" class="history-list">
-        <div style="color: var(--muted); font-size: 14px;">No completed workouts yet.</div>
+        <div class="history-empty">No completed sessions yet.</div>
       </div>
     </section>
 
