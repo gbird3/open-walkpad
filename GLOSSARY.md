@@ -77,7 +77,7 @@ The panel that opens under the menu bar item and holds the remote.
 _Avoid_: dropdown, HUD, window (when you mean this panel)
 
 **Compact mode**:
-The shorter popover that keeps speed, Pause or Start, and Stop, and replaces presets, stats, and the daily goal with one summary line.
+The trimmed popover, about 300 by 260 points, that keeps the header, speed, presets, one stats line, and the walk controls. Daily goal and recent walks sit behind More.
 _Avoid_: mini mode, collapsed UI
 
 **Status chip**:
@@ -96,7 +96,7 @@ _Avoid_: device (alone), paired machine
 - A **Telemetry frame** updates **Belt state** and the live stats that become a **Session**
 - **Compatibility evidence** is required before a pad model is listed as supported
 - **Ledger** is the shared design system for the **Menu bar app**, the web remote, and later Android
-- The **Menu bar app** opens a **Popover**, which can switch to **Compact mode**
+- The **Menu bar app** opens a **Popover** in **Compact mode**, with More for the daily goal and recent walks
 - A **Saved pad** is the walking pad the **Menu bar app** reconnects to
 
 ## Flagged ambiguities

@@ -17,15 +17,18 @@ enum BeltGlyph {
         return image
     }
 
-    static func headerImage(fill: NSColor, glyph: NSColor) -> NSImage {
-        let size = NSSize(width: 28, height: 28)
+    static func headerImage(fill: NSColor, glyph: NSColor, side: CGFloat = 22) -> NSImage {
+        let size = NSSize(width: side, height: side)
         let image = NSImage(size: size, flipped: false) { rect in
-            let path = NSBezierPath(roundedRect: rect, xRadius: 8, yRadius: 8)
+            let radius = side * 8 / 28
+            let path = NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius)
             fill.setFill()
             path.fill()
             if let icon = loadTemplate(named: "side-profile") {
                 let tinted = tintedImage(icon, color: glyph)
-                let iconRect = NSRect(x: 5, y: 5, width: 18, height: 18)
+                let inset = side * 5 / 28
+                let iconSide = side - inset * 2
+                let iconRect = NSRect(x: inset, y: inset, width: iconSide, height: iconSide)
                 tinted.draw(in: iconRect, from: .zero, operation: .sourceOver, fraction: 1)
             }
             return true

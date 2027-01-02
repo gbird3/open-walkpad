@@ -23,17 +23,8 @@ struct LedgerPopover: View {
                     banner(palette)
                 }
                 speedBlock(palette)
-                if !model.compact {
-                    speedBar(palette)
-                    presets(palette)
-                    stats(palette)
-                    dailyGoal(palette)
-                } else {
-                    Text("\(model.durationText) · \(model.distanceText) · \(model.stepsText)\(model.resolvedSteps.source == .estimated ? "" : " steps")")
-                        .font(.system(size: 12).monospacedDigit())
-                        .foregroundStyle(palette.muted)
-                        .frame(maxWidth: .infinity)
-                }
+                presets(palette)
+                statsLine(palette)
                 controls(palette)
                 if let commandError = model.commandError {
                     Text(commandError)
@@ -46,21 +37,15 @@ struct LedgerPopover: View {
                         .foregroundStyle(palette.muted)
                         .frame(maxWidth: .infinity)
                 }
-                if let saved = model.lastSavedSession, !model.compact {
-                    Text("Walk saved. \(saved.durationSec / 60) min, \(saved.steps) steps. Pause did not split it.")
-                        .font(.system(size: 11))
-                        .foregroundStyle(palette.running)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if !model.compact {
-                    historyStrip(palette)
-                    footer(palette)
+                footer(palette)
+                if model.moreExpanded {
+                    morePanel(palette)
                 }
             }
             }
         }
         .padding(LedgerSize.padding)
-        .frame(width: model.compact ? LedgerSize.compactWidth : LedgerSize.popoverWidth)
+        .frame(width: LedgerSize.popoverWidth)
         .background(PopoverGlassBackground(
             palette: palette,
             reduceTransparency: reduceTransparency,
@@ -74,14 +59,15 @@ struct LedgerPopover: View {
     }
 
     private func header(_ palette: LedgerPalette) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 6) {
             Image(nsImage: BeltGlyph.headerImage(
                 fill: NSColor(palette.primary),
-                glyph: NSColor(palette.onPrimary)
+                glyph: NSColor(palette.onPrimary),
+                side: 22
             ))
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(model.padTitle)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(palette.ink)
                     .lineLimit(1)
                 Text(model.connectionDetail)
@@ -91,17 +77,6 @@ struct LedgerPopover: View {
             }
             Spacer(minLength: 6)
             statusChip(palette)
-            Button {
-                model.compact.toggle()
-            } label: {
-                Image(systemName: "rectangle.split.2x1")
-                    .font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(palette.muted)
-                    .frame(width: 26, height: 26)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(model.compact ? "Show expanded view" : "Show compact view")
         }
     }
 
@@ -119,8 +94,8 @@ struct LedgerPopover: View {
                 .lineLimit(1)
                 .fixedSize()
         }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 4)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3)
         .background(colors.background)
         .clipShape(Capsule())
         .fixedSize()
@@ -256,53 +231,59 @@ struct LedgerPopover: View {
     }
 
     private func speedBlock(_ palette: LedgerPalette) -> some View {
-        VStack(spacing: 4) {
-            HStack {
-                stepperButton("minus", enabled: model.canDecreaseSpeed, palette: palette, size: model.compact ? LedgerSize.compactStepper : LedgerSize.stepper) {
-                    model.nudgeSpeed(-1)
-                }
-                Spacer()
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(model.speedMphText)
-                        .font(.system(size: model.compact ? 36 : 56, weight: .medium).monospacedDigit())
-                        .foregroundStyle(model.isConnected ? palette.ink : palette.muted)
-                        .tracking(-2.5)
-                    Text(model.speedUnitText)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(palette.muted)
-                }
-                Spacer()
-                stepperButton("plus", enabled: model.canIncreaseSpeed, palette: palette, size: model.compact ? LedgerSize.compactStepper : LedgerSize.stepper) {
-                    model.nudgeSpeed(1)
-                }
+        HStack {
+            stepperButton("minus", enabled: model.canDecreaseSpeed, palette: palette) {
+                model.nudgeSpeed(-1)
             }
-            Text(speedCaption)
-                .font(.system(size: 11))
-                .foregroundStyle(palette.muted)
+            Spacer()
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(model.speedMphText)
+                    .font(.system(size: LedgerSize.speedSize, weight: .medium).monospacedDigit())
+                    .foregroundStyle(model.isConnected ? palette.ink : palette.muted)
+                    .tracking(-1.5)
+                Text(speedUnitCaption)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(palette.muted)
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(speedAccessibilityLabel)
+            Spacer()
+            stepperButton("plus", enabled: model.canIncreaseSpeed, palette: palette) {
+                model.nudgeSpeed(1)
+            }
+        }
+        .frame(height: 44)
+    }
+
+    private var speedUnitCaption: String {
+        if !model.isConnected { return "\(model.speedUnitText) last" }
+        switch model.lastBeltState {
+        case .paused: return "\(model.speedUnitText) resume"
+        case .running, .starting: return model.speedUnitText
+        default: return "\(model.speedUnitText) start"
         }
     }
 
-    private var speedCaption: String {
-        if !model.isConnected { return "Last reported speed" }
+    private var speedAccessibilityLabel: String {
+        if !model.isConnected {
+            return "Last reported speed \(model.speedMphText) \(model.speedUnitText)"
+        }
         switch model.lastBeltState {
-        case .running, .starting:
-            let target = model.displaySpeed(model.lastStatus?.targetSpeedKmh ?? 0)
-            let limit = model.displaySpeed(model.lastStatus?.maxSpeedKmh ?? 6)
-            return "Target \(target) \(model.speedUnitText) · limit \(limit)"
         case .paused:
-            let resume = model.lastStatus?.targetSpeedKmh ?? UnitConvert.kmh(fromMph: model.targetMph)
-            return "Walk saved · resumes at \(model.displaySpeed(resume)) \(model.speedUnitText)"
+            return "Paused, resumes at \(model.displaySpeed(model.lastStatus?.targetSpeedKmh ?? UnitConvert.kmh(fromMph: model.targetMph))) \(model.speedUnitText)"
+        case .running, .starting:
+            return "Speed \(model.speedMphText) \(model.speedUnitText)"
         default:
             return "Starts at \(model.displaySpeed(UnitConvert.kmh(fromMph: model.targetMph))) \(model.speedUnitText)"
         }
     }
 
-    private func stepperButton(_ system: String, enabled: Bool, palette: LedgerPalette, size: CGFloat, action: @escaping () -> Void) -> some View {
+    private func stepperButton(_ system: String, enabled: Bool, palette: LedgerPalette, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: system)
-                .font(.system(size: 16, weight: .medium))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(palette.muted)
-                .frame(width: size, height: size)
+                .frame(width: LedgerSize.stepper, height: LedgerSize.stepper)
                 .background(palette.groupFill)
                 .overlay(Circle().stroke(palette.controlGlassBorder, lineWidth: 0.5))
                 .clipShape(Circle())
@@ -313,22 +294,6 @@ struct LedgerPopover: View {
         .accessibilityLabel(system == "minus" ? "Decrease speed" : "Increase speed")
     }
 
-    private func speedBar(_ palette: LedgerPalette) -> some View {
-        GeometryReader { geo in
-            let maxMph = max(model.lastStatus?.maxSpeedMph ?? 3.7, 0.1)
-            let fraction = model.lastBeltState == .running
-                ? min(1, (model.lastStatus?.speedMph ?? 0) / maxMph)
-                : 0
-            ZStack(alignment: .leading) {
-                Capsule().fill(palette.raised)
-                Capsule()
-                    .fill(palette.running)
-                    .frame(width: geo.size.width * fraction)
-            }
-        }
-        .frame(height: 4)
-    }
-
     private func presets(_ palette: LedgerPalette) -> some View {
         return HStack(spacing: 4) {
             ForEach(model.settings.presets) { item in
@@ -336,56 +301,47 @@ struct LedgerPopover: View {
                 Button {
                     model.choosePreset(speedKmh: item.speedKmh)
                 } label: {
-                    VStack(spacing: 1) {
+                    HStack(spacing: 4) {
                         Text(model.displaySpeed(item.speedKmh))
-                            .font(.system(size: 13, weight: .semibold).monospacedDigit())
+                            .font(.system(size: 11, weight: .semibold).monospacedDigit())
                         Text(item.name)
-                            .font(.system(size: 10.5))
+                            .font(.system(size: 10))
                             .foregroundStyle(palette.muted)
                     }
                     .foregroundStyle(palette.ink)
-                    .frame(maxWidth: .infinity, minHeight: 40)
+                    .frame(maxWidth: .infinity, minHeight: LedgerSize.presetHeight - 4)
                     .background(selected ? palette.surface : Color.clear)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                 }
                 .buttonStyle(.plain)
                 .disabled(!model.isConnected)
                 .accessibilityLabel("\(item.name), \(model.displaySpeed(item.speedKmh)) \(model.speedUnitText)")
             }
         }
-        .padding(3)
+        .padding(2)
+        .frame(height: LedgerSize.presetHeight)
         .background(palette.groupFill)
         .overlay(
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
+            RoundedRectangle(cornerRadius: 13, style: .continuous)
                 .stroke(palette.controlGlassBorder.opacity(0.45), lineWidth: 0.5)
         )
-        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
         .opacity(model.isConnected ? 1 : 0.55)
     }
 
-    private func stats(_ palette: LedgerPalette) -> some View {
-        HStack(spacing: 0) {
-            statColumn("Time", model.durationText, palette)
-            Divider().overlay(palette.line)
-            statColumn("Distance", model.distanceText, palette)
-            Divider().overlay(palette.line)
-            statColumn(model.resolvedSteps.source == .estimated ? "Steps est." : "Steps", model.stepsText, palette)
-        }
-        .padding(.vertical, 8)
-        .background(palette.groupFill)
-        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    private func statsLine(_ palette: LedgerPalette) -> some View {
+        Text(statsLineText)
+            .font(.system(size: 11).monospacedDigit())
+            .foregroundStyle(palette.muted)
+            .frame(maxWidth: .infinity)
+            .accessibilityLabel(statsLineText)
     }
 
-    private func statColumn(_ label: String, _ value: String, _ palette: LedgerPalette) -> some View {
-        VStack(spacing: 2) {
-            Text(label)
-                .font(.system(size: 11, weight: .medium))
-                .foregroundStyle(palette.muted)
-            Text(value)
-                .font(.system(size: 17, weight: .semibold).monospacedDigit())
-                .foregroundStyle(palette.ink)
-        }
-        .frame(maxWidth: .infinity)
+    private var statsLineText: String {
+        let steps = model.resolvedSteps.source == .estimated
+            ? model.stepsText
+            : "\(model.stepsText) steps"
+        return "\(model.durationText) · \(model.distanceText) · \(steps)"
     }
 
     private func dailyGoal(_ palette: LedgerPalette) -> some View {
@@ -448,7 +404,7 @@ struct LedgerPopover: View {
                     pending: model.stopPending,
                     reduceTransparency: reduceTransparency,
                     palette: palette,
-                    showsHint: !model.compact,
+                    showsHint: false,
                     action: { model.stop() }
                 )
                 .modifier(ControlGlassID(id: "stop", namespace: controlGlass))
@@ -494,6 +450,20 @@ struct LedgerPopover: View {
         }
     }
 
+    private func morePanel(_ palette: LedgerPalette) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            dailyGoal(palette)
+            historyStrip(palette)
+            if let saved = model.lastSavedSession {
+                Text("Walk saved. \(saved.durationSec / 60) min, \(saved.steps) steps. Pause did not split it.")
+                    .font(.system(size: 11))
+                    .foregroundStyle(palette.running)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.top, 2)
+    }
+
     private func historyStrip(_ palette: LedgerPalette) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Recent walks")
@@ -515,15 +485,26 @@ struct LedgerPopover: View {
     }
 
     private func footer(_ palette: LedgerPalette) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             Rectangle()
                 .fill(palette.line)
                 .frame(height: 1)
-            HStack {
-                Button("Shortcuts ⌃⌥/") { model.openShortcuts() }
-                    .accessibilityLabel("Keyboard shortcuts")
+            HStack(spacing: 12) {
+                Button {
+                    model.toggleMore()
+                } label: {
+                    HStack(spacing: 4) {
+                        Text(model.moreExpanded ? "Less" : "More")
+                        Image(systemName: model.moreExpanded ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
+                    }
+                }
+                .accessibilityLabel(model.moreExpanded ? "Hide more" : "Show more")
+                .accessibilityHint("Daily goal and recent walks")
                 Spacer()
-                Button("Settings ⌘,") { model.openSettings() }
+                Button("Shortcuts") { model.openShortcuts() }
+                    .accessibilityLabel("Keyboard shortcuts")
+                Button("Settings") { model.openSettings() }
                     .accessibilityLabel("Settings")
                 Button("Quit") { model.requestQuit() }
                     .accessibilityLabel("Quit Open Walkpad")

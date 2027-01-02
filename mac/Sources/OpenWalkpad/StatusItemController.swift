@@ -28,7 +28,7 @@ final class StatusItemController: NSObject {
         self.model = model
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         panel = NSPanel(
-            contentRect: NSRect(x: 0, y: 0, width: LedgerSize.popoverWidth, height: 560),
+            contentRect: NSRect(x: 0, y: 0, width: LedgerSize.popoverWidth, height: 280),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -238,7 +238,7 @@ final class StatusItemController: NSObject {
     private func positionPanel() {
         guard let button = statusItem.button, let buttonWindow = button.window else { return }
         hosting?.layoutSubtreeIfNeeded()
-        let fitting = hosting?.fittingSize ?? NSSize(width: LedgerSize.popoverWidth, height: 560)
+        let fitting = hosting?.fittingSize ?? NSSize(width: LedgerSize.popoverWidth, height: 260)
         let panelSize = CGSize(
             width: max(fitting.width, LedgerSize.popoverWidth),
             height: max(fitting.height, 1)
